@@ -13,3 +13,4 @@ docs/design/studio.png
 .env
 .env.*
 !.env.example
+scripts/trace/*.ttf

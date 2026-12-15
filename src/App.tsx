@@ -54,9 +54,12 @@ function exportDraft(letter: Letter, style: Style) {
     romanization: letter.name,
     unicode: letter.code,
     verification: "draft",
+    method: letter.traced ? "font-centreline-trace" : "hand-drawn",
     reference: letter.fsiPage
       ? { title: "Sinhala: Basic Course, Module 1", pdfPage: letter.fsiPage }
-      : { title: "Akuru Nuwana 2", printedPage: letter.page },
+      : letter.page
+        ? { title: "Akuru Nuwana 2", printedPage: letter.page }
+        : null,
     viewBox: [0, 0, 500, 400],
     paths: letter.paths,
     phaseEnds: letter.phaseEnds,
