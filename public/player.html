@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="./icon-128.png" />
+  <title>Glyphian · StrokePlayer</title>
+  <style>
+    body {
+      margin: 4vh auto;
+      max-width: 720px;
+      padding: 12px;
+      font: 14px system-ui;
+      color: #20212c;
+    }
+    nav:not([hidden]),
+    section {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 1px solid #dddbea;
+      background: white;
+      color: #343348;
+      padding: 9px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"],
+    #toggle {
+      background: #5743cd;
+      color: white;
+    }
+    main {
+      height: 66vh;
+    }
+  </style>
+  <input type="file" accept=".json" aria-label="Glyphian JSON 선택" />
+  <main></main>
+  <nav hidden>
+    <button id="toggle">재생</button>
+    <section aria-label="단계"></section>
+    <label><input type="checkbox" /> 반복</label>
+  </nav>
+  <p role="alert"></p>
+  <script src="./sdk/glyphian.iife.js"></script>
+  <script>
+    const steps = document.querySelector("section"),
+      loop = document.querySelector("[type=checkbox]"),
+      message = document.querySelector("p"),
+      toggle = document.querySelector("#toggle");
+    let player;
+    function label() {
+      toggle.textContent = player.playing ? "일시정지" : "재생";
+    }
+    document.querySelector("[type=file]").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        data.style.mode = "center";
+        const next = new Glyphian.StrokePlayer({
+          target: "main",
+          data,
+          showPen: true,
+          showGuidelines: true,
+          loop: loop.checked,
+        });
+        player?.destroy();
+        player = next;
+        message.textContent = "";
+        steps.replaceChildren(
+          ...["전체", ...player.steps.map((_, i) => i + 1 + "단계")].map(
+            (title, i) => {
+              const b = document.createElement("button");
+              b.textContent = title;
+              b.setAttribute("aria-pressed", String(!i));
+              b.onclick = () => {
+                for (const item of steps.children)
+                  item.setAttribute("aria-pressed", String(item === b));
+                player.selectStep(i);
+                player.play();
+                label();
+              };
+              return b;
+            },
+          ),
+        );
+        document.querySelector("nav").hidden = false;
+        player.canvas.addEventListener("ended", label);
+        player.play();
+        label();
+      } catch {
+        message.textContent = "Glyphian v2 JSON 파일을 선택하세요.";
+      }
+    };
+    loop.onchange = () => {
+      if (player) player.loop = loop.checked;
+    };
+    toggle.onclick = () => {
+      if (player.playing) player.pause();
+      else player.play();
+      label();
+    };
+  </script>
+</html>

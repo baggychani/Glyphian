@@ -9,15 +9,11 @@ import {
   memo,
 } from "react";
 import { SpeedControl } from "./SpeedControl";
+import { clock } from "./engine/score";
 import { windowFor } from "./engine/motion";
 import { Preview, Stage } from "./Stage";
-import type { Letter } from "./data/sinhala";
-import {
-  playbackDuration,
-  ranges,
-  type Selection,
-  type Style,
-} from "./engine/selection";
+import type { Letter } from "./engine/model";
+import { teachingSteps, type Selection, type Style } from "./engine/selection";
 
 type Props = {
   letter: Letter;
@@ -40,7 +36,7 @@ const Steps = memo(function Steps({
   current: number;
   playAll: () => void;
 }) {
-  const phases = ranges(letter.phaseEnds);
+  const phases = teachingSteps(letter.phaseEnds, letter.joinAfter);
   return (
     <div className="steps">
       <div className="frames" role="group" aria-label="단계별 재생">
@@ -76,40 +72,35 @@ const Steps = memo(function Steps({
 export function Transport(props: Props) {
   const { letter, style: s, next, update, reveal, selection, select } = props;
   const ready = !!letter.paths.length;
+  const [penMs, setPen] = useState<number>();
   const [progress, seek] = useState(1);
   const [playing, play] = useState(false);
   const previous = useRef(selection);
   const position = useRef(1);
-  const lengths = useMemo(
-    () =>
-      letter.paths.map((d) => {
-        const path = document.createElementNS(
-          "http://www.w3.org/2000/svg",
-          "path",
-        );
-        path.setAttribute("d", d);
-        return path.getTotalLength();
-      }),
-    [letter],
-  );
+  const lengths = letter.doc!.lengths;
   const { start, end } = useMemo(
     () => windowFor(lengths, selection),
     [lengths, selection],
   );
   const phases = useMemo(
     () =>
-      ranges(letter.phaseEnds).map((part) => ({
+      teachingSteps(letter.phaseEnds, letter.joinAfter).map((part) => ({
         ...part,
         ...windowFor(lengths, part),
       })),
     [lengths, letter],
   );
-  const duration = playbackDuration(letter.paths.length, selection) / s.speed;
+  const timing = useMemo(
+    () => clock(letter.doc!, selection),
+    [letter, selection],
+  );
+  const recordedMs = useRef<number | null>(null);
   const move = useCallback((value: number) => {
     position.current = value;
     seek(value);
   }, []);
   const go = useCallback(() => {
+    recordedMs.current = 0;
     move(start);
     reveal();
     play(true);
@@ -142,23 +133,42 @@ export function Transport(props: Props) {
         play(false);
         return;
       }
-      const timer = window.setTimeout(() => move(start), 700);
+      const timer = window.setTimeout(() => {
+        recordedMs.current = 0;
+        move(start);
+      }, 700);
       return () => window.clearTimeout(timer);
     }
     let last = performance.now(),
       frame = 0;
     const tick = (now: number) => {
-      const delta =
-        (Math.max(0, now - last) * (end - start)) / (duration * 1000);
+      const dt = Math.max(0, now - last);
       last = now;
-      const value = Math.min(end, position.current + delta);
+      const t =
+        (recordedMs.current ?? timing.seek(position.current)) + dt * s.speed;
+      recordedMs.current = t;
+      if (s.pen) setPen(t + timing.offset);
+      const value = timing.at(t);
       move(value);
       if (value < end) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, finished, duration, s.loop, selection, start, end, move]);
+  }, [
+    playing,
+    finished,
+
+    s.loop,
+    selection,
+    start,
+    end,
+    move,
+    timing,
+    s.speed,
+    s.pen,
+  ]);
   function scrub(value: number) {
+    recordedMs.current = null;
     play(false);
     reveal();
     if (selection && (value < start - 0.0001 || value > end + 0.0001)) {
@@ -175,7 +185,7 @@ export function Transport(props: Props) {
         e.metaKey ||
         e.repeat ||
         !(e.target instanceof HTMLElement) ||
-        e.target.closest("input,[role=dialog],[role=switch]")
+        e.target.closest("input,select,textarea,[role=dialog],[role=switch]")
       )
         return;
       if (e.code === "Space" && e.target === document.body) {
@@ -196,7 +206,18 @@ export function Transport(props: Props) {
       : phases.findIndex((p) => progress >= p.start && progress < p.end);
   return (
     <>
-      <Stage {...props} progress={progress} lengths={lengths} />
+      <Stage
+        {...props}
+        progress={progress}
+        penMs={
+          s.pen && progress < end
+            ? playing
+              ? penMs
+              : timing.seek(progress) + timing.offset
+            : undefined
+        }
+        lengths={lengths}
+      />
       {!ready ? (
         <div className="preview-note">자형 미리보기</div>
       ) : (
@@ -224,7 +245,7 @@ export function Transport(props: Props) {
             <div className="timeline">
               <div className="rail" aria-hidden="true">
                 {phases.map((p, i) => {
-                  const inside = p.start >= start && p.end <= end;
+                  const inside = p.start < end && p.end > start;
                   return (
                     <span
                       key={i}

@@ -7,9 +7,17 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
-import { families, letters, type Letter, type Tab } from "./data/sinhala";
+import type { Letter, Script } from "./engine/model";
+import type { CSSProperties, ReactNode } from "react";
+type Tab = string;
 import { Preview } from "./Stage";
-import { wholeStroke, type Selection, type Style } from "./engine/selection";
+import { HoldDangerButton } from "./HoldDangerButton";
+import {
+  widths,
+  wholeStroke,
+  type Selection,
+  type Style,
+} from "./engine/selection";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +31,8 @@ type Display = {
   update: (v: Partial<Style>) => void;
 };
 export function Library({
+  script,
+  picker,
   open,
   matches,
   letter,
@@ -35,6 +45,8 @@ export function Library({
   style: s,
   update,
 }: Display & {
+  script: Script;
+  picker: ReactNode;
   matches: Letter[];
   letter: Letter;
   tab: Tab;
@@ -62,12 +74,13 @@ export function Library({
   }, [letter, tab]);
 
   return (
-    <aside inert={!open} className="library" aria-label="싱할라 문자">
+    <aside inert={!open} className="library" aria-label={script.label}>
       <div className="brand">
         <img src="/icon-128.png" alt="" />
         Glyphian
       </div>
       <div className="library-controls">
+        {picker}
         <label className="search">
           <Search />
           <input
@@ -78,27 +91,45 @@ export function Library({
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <div className="tabs" data-tab={tab} data-search={!!query.trim()}>
-          {(["모음", "자음"] as const).map((name, i) => (
+        <div
+          className="tabs"
+          style={
+            {
+              "--count": script.tabs.length,
+              "--index": script.tabs.indexOf(tab),
+            } as CSSProperties
+          }
+          data-tab={tab}
+          data-search={!!query.trim()}
+        >
+          {script.tabs.map((name, i) => (
             <button
               key={name}
               aria-pressed={!query.trim() && tab === name}
               onClick={() => changeTab(name)}
             >
               {name}
-              <small>{letters.filter((l) => l.group === i).length}</small>
+              <small>
+                {script.letters.filter((l) => l.group === i).length}
+              </small>
             </button>
           ))}
         </div>
       </div>
       <div className="families" ref={scroll} key={tab} data-tab={tab}>
-        {families.map(([name]) => {
+        {[...new Set(script.letters.map((l) => l.family))].map((name) => {
           const subset = matches.filter((l) => l.family === name);
           if (!subset.length) return null;
-          const vowels = subset[0].group === 0;
+          const columns = script.columns[subset[0].group] ?? 5;
+          const vowels = columns === 4;
           return (
             <section key={name}>
-              <div className={"tiles " + (vowels ? "vowels" : "")}>
+              <div
+                style={{
+                  gridTemplateColumns: "repeat(" + columns + ",minmax(0,1fr))",
+                }}
+                className={"tiles " + (vowels ? "vowels" : "")}
+              >
                 {subset.map((l) => (
                   <button
                     key={l.char}
@@ -107,13 +138,10 @@ export function Library({
                     title={l.code}
                     onClick={() => choose(l)}
                   >
-                    <span
-                      lang="si"
-                      className={["ඐ", "ඎ"].includes(l.char) ? "wide" : ""}
-                    >
+                    <span lang={script.lang} className={l.wide ? "wide" : ""}>
                       {l.char}
                     </span>
-                    <span className="roman">{l.name}</span>
+                    {l.name && <span className="roman">{l.name}</span>}
                   </button>
                 ))}
               </div>
@@ -128,7 +156,6 @@ export function Library({
         )}
       </div>
       <div className="library-foot">
-        <span>싱할라 문자</span>
         <Dialog>
           <DialogTrigger className="icon" aria-label="설정" title="설정">
             <Settings2 />
@@ -149,9 +176,13 @@ export function Library({
               스페이스바로 재생하거나 멈추고, 좌우 방향키로 문자를 바꿉니다.
               단계 버튼을 선택하면 해당 구간을 다시 볼 수 있습니다.
             </p>
-            <button className="reset" onClick={reset}>
+            <HoldDangerButton
+              className="reset"
+              title="1.5초 눌러 초기화"
+              onConfirm={reset}
+            >
               화면 설정 초기화
-            </button>
+            </HoldDangerButton>
           </DialogContent>
         </Dialog>
       </div>
@@ -185,7 +216,11 @@ export function Inspector({
         {letter.paths.map((d, i) => (
           <div className="strokeRow" key={d}>
             <button
-              aria-pressed={selection?.stroke === i}
+              aria-pressed={
+                !!selection &&
+                i >= selection.stroke &&
+                i <= (selection.lastStroke ?? selection.stroke)
+              }
               onClick={() => select(wholeStroke(i))}
             >
               <Preview letter={letter} selection={wholeStroke(i)} />
@@ -219,23 +254,29 @@ export function Inspector({
             />
           </span>
         </label>
-        {letter.paths.length > 0 && (
-          <label className="option">
-            두께
-            <input
-              aria-label="선 두께"
-              type="range"
-              min="4"
-              max="36"
-              value={s.weight}
-              onChange={(e) => update({ weight: +e.target.value })}
-            />
-            <output>{s.weight} px</output>
-          </label>
-        )}
+        <div className="option">
+          굵기
+          <div className="choices" role="group" aria-label="선 굵기">
+            {widths.map((weight, i) => (
+              <button
+                key={weight}
+                title={["가늘게", "보통", "굵게"][i]}
+                aria-label={["가늘게", "보통", "굵게"][i]}
+                aria-pressed={s.weight === weight}
+                onClick={() => update({ weight })}
+              >
+                <i style={{ height: 2 + 2 * i }} />
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
       <section>
         <h3>보기</h3>
+        <label className="option">
+          펜 위치
+          <Switch checked={s.pen} onCheckedChange={(pen) => update({ pen })} />
+        </label>
         <label className="option">
           기준선
           <Switch

@@ -1,35 +1,40 @@
-import { useEffect, useState, useCallback } from "react";
+import { useMemo, useEffect, useState, useCallback } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Download,
+  PenLine,
   SlidersHorizontal,
   Languages,
   Maximize,
   Minimize,
   Minus,
-  Plus,
+  ZoomIn,
 } from "lucide-react";
-import {
-  letters,
-  first,
-  searchLetters,
-  tabOf,
-  type Tab,
-  type Letter,
-} from "./data/sinhala";
+import type { Script, Letter, StyleSpec, GlyphDocument } from "./engine/model";
+import { outline, type Face } from "./engine/fonts";
+import { prepare, asTake } from "./engine/document";
+import { loadFile, download } from "./engine/files";
+import { addPack, primary, savePack } from "./data/scripts";
+import { Picker } from "./Picker";
+import { Editor } from "./Editor";
+import { Spline } from "lucide-react";
+type Tab = string;
 import { Library, Inspector } from "./Panels";
+import { Files, VersionSwitch } from "./Versions";
+import { WritingBoard } from "./WritingBoard";
+import { takesFor } from "./engine/takes";
+import { type Take } from "./engine/ink";
 import { Transport } from "./Transport";
 import { adjacent } from "./engine/motion";
 import {
   defaults,
   restoreSpeed,
+  nearestWeight,
   type Style,
   type Selection,
 } from "./engine/selection";
 
-const key = "glyphian:studio:2";
-function read() {
+function read(key: string) {
   try {
     const data = localStorage.getItem(key);
     if (data) return JSON.parse(data) ?? {};
@@ -45,44 +50,73 @@ function read() {
     return {};
   }
 }
-const saved = read();
-function exportDraft(letter: Letter, style: Style) {
-  const data = {
-    format: "glyphian-draft-v1",
-    script: "Sinhala",
-    character: letter.char,
-    romanization: letter.name,
-    unicode: letter.code,
-    verification: "draft",
-    reference: letter.fsiPage
-      ? { title: "Sinhala: Basic Course, Module 1", pdfPage: letter.fsiPage }
-      : { title: "Akuru Nuwana 2", printedPage: letter.page },
-    viewBox: [0, 0, 500, 400],
-    paths: letter.paths,
-    phaseEnds: letter.phaseEnds,
-    style: { ink: style.ink, width: style.weight },
-  };
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-  );
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "Glyphian-" + letter.code + ".json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-}
-
 const compact = window.matchMedia("(max-width: 960px)");
-export default function App() {
+type Catalog = { faces: Face[]; scripts: Script[] };
+export default function App({ initial }: { initial: Catalog }) {
+  const [catalog, setCatalog] = useState(initial);
+  const [id, setId] = useState(() => {
+    try {
+      return localStorage.getItem("glyphian:script");
+    } catch {
+      return null;
+    }
+  });
+  const script = catalog.scripts.find((s) => s.id === id) ?? primary;
+  const [imported, setImport] = useState<Take>();
+  const change = (s: Script, t?: Take) => {
+    setId(s.id);
+    setImport(t);
+    try {
+      localStorage.setItem("glyphian:script", s.id);
+    } catch {}
+  };
+  return (
+    <Studio
+      key={script.id}
+      {...catalog}
+      {...{ script, change, imported, setCatalog }}
+    />
+  );
+}
+function Studio({
+  faces,
+  scripts,
+  script,
+  change,
+  imported,
+  setCatalog,
+}: Catalog & {
+  script: Script;
+  change: (s: Script, t?: Take) => void;
+  imported?: Take;
+  setCatalog: (c: Catalog) => void;
+}) {
+  const key =
+    script.id === primary.id
+      ? "glyphian:studio:2"
+      : "glyphian:studio:2:" + script.id;
+  const saved = useMemo(() => read(key), [key]);
+  const letters = script.letters,
+    first = letters.find((l) => l.char === script.first) ?? letters[0];
+  const tabOf = (l: Letter) => script.tabs[l.group];
   const [letter, setLetter] = useState<Letter>(
-    letters.find((l) => l.char === saved.char) ?? first,
+    letters.find((l) => l.char === (imported?.char ?? saved.char)) ?? first,
   );
   const [style, setStyle] = useState<Style>({
     ...defaults,
     ...saved.style,
+    weight: nearestWeight(saved.style?.weight),
+    ...(imported?.document
+      ? {
+          ink: imported.document.style.ink,
+          weight: nearestWeight(imported.document.style.width),
+        }
+      : {}),
+    mode: "center",
     // Ignore the former auto-saved rightmost default on the first upgrade.
     speed: restoreSpeed(
-      saved.speedVersion === 2 ? saved.style?.speed : undefined,
+      imported?.document?.style.speed ??
+        (saved.speedVersion === 2 ? saved.style?.speed : undefined),
     ),
   });
   const [tab, setTab] = useState<Tab>(tabOf(letter));
@@ -96,11 +130,140 @@ export default function App() {
   const [selection, select] = useState<Selection>(null);
   const [hidden, hide] = useState<number[]>([]);
   const reveal = useCallback(() => hide((old) => (old.length ? [] : old)), []);
-  const showLeft = !focus && (small ? drawer === "left" : !collapsed);
-  const showRight = !focus && (small ? drawer === "right" : inspect);
-  const matches = searchLetters(query).filter(
-    (l) => query.trim() || tabOf(l) === tab,
+  const [board, setWriting] = useState(false);
+  const [editing, edit] = useState(false);
+  const writing = board || editing;
+  const [takes, setTakes] = useState<Take[]>(imported ? [imported] : []);
+  const [picked, pick] = useState<Record<string, string>>({
+    ...saved.picked,
+    ...(imported ? { [imported.char]: imported.id } : {}),
+  });
+  const [error, report] = useState("");
+  const items = takes.filter(
+    (t) => t.char === letter.char && (t.script ?? primary.id) === script.id,
   );
+  const active = items.find((t) => t.id === picked[letter.char]);
+  const face = faces.find((f) => f.id === script.fontId) ?? faces[0];
+  const spec: StyleSpec = {
+    ink: style.ink,
+    width: style.weight,
+    speed: style.speed,
+    mode: "center",
+  };
+  const font = useMemo(
+    () =>
+      active?.document?.font ??
+      letter.doc?.font ??
+      outline(face, letter.char, 460),
+    [face, letter, active],
+  );
+  const source = active ?? (letter.doc ? asTake(letter.doc) : undefined);
+  const doc = useMemo(
+    () => prepare(script, letter, font, spec, source),
+    [script, letter, font, active],
+  );
+  const shown = useMemo(
+    () => ({
+      ...letter,
+      doc,
+      paths: doc.paths,
+      phaseEnds: doc.phaseEnds,
+      joinAfter: doc.joinAfter,
+      previewBox:
+        active && !doc.route ? "0 0 500 400" : letter.previewBox,
+    }),
+    [doc, letter, active],
+  );
+  useEffect(() => {
+    let current = true;
+    takesFor(letter.char)
+      .then((list) => {
+        if (current) setTakes(list);
+      })
+      .catch(() => report("저장한 필기를 열 수 없습니다."));
+    return () => {
+      current = false;
+    };
+  }, [letter]);
+  function switchTake(t?: Take) {
+    pick((prev) => ({ ...prev, [t?.char ?? letter.char]: t?.id ?? "" }));
+    select(null);
+    hide([]);
+    setZoom(100);
+  }
+  async function storeTake(t: Take) {
+    try {
+      const list = await takesFor(t.char, { add: t });
+      setTakes(list);
+      switchTake(t);
+      setWriting(false);
+      edit(false);
+      report("");
+      return true;
+    } catch {
+      report("필기를 저장할 수 없습니다. 브라우저 저장 공간을 확인해 주세요.");
+      return false;
+    }
+  }
+  async function removeTake(t: Take) {
+    try {
+      const list = await takesFor(t.char, { remove: t.id });
+      setTakes(list);
+      if (active?.id === t.id) switchTake();
+    } catch {
+      report("이 버전을 삭제할 수 없습니다.");
+    }
+  }
+  async function upload(file: File) {
+    try {
+      const text = await file.text(),
+        take = loadFile(
+          text,
+          primary.letters.map((l) => l.char),
+        );
+      const id = take.script ?? primary.id;
+      const all = take.document ? addPack(scripts, take.document) : scripts;
+      const system = all.find((s) => s.id === id)!;
+      const target = system.letters.find((l) => l.char === take.char)!;
+      if (all !== scripts) {
+        await savePack(take.document!);
+        setCatalog({ faces, scripts: all });
+      }
+      if (id !== script.id) {
+        await takesFor(take.char, { add: take });
+        change(system, take);
+        return;
+      }
+      const { style: pen } = JSON.parse(text);
+      if (await storeTake(take)) {
+        choose(target);
+        setQuery("");
+        if (
+          /^#[a-f0-9]{6}$/i.test(pen?.ink) &&
+          Number.isFinite(pen.width) &&
+          pen.width >= 4 &&
+          pen.width <= 36
+        )
+          update({ ink: pen.ink, weight: nearestWeight(pen.width) });
+      }
+    } catch {
+      report("불러올 수 없는 파일입니다. Glyphian JSON을 확인해 주세요.");
+    }
+  }
+  const showLeft =
+    !writing && !focus && (small ? drawer === "left" : !collapsed);
+  const showRight =
+    !writing && !focus && (small ? drawer === "right" : inspect);
+  const q = query.trim().normalize("NFC").toLowerCase();
+  const matches = letters
+    .filter(
+      (l) =>
+        !q ||
+        [l.char, l.name, l.code, l.family].some((s) =>
+          s.normalize("NFC").toLowerCase().includes(q),
+        ),
+    )
+    .filter((l) => query.trim() || tabOf(l) === tab);
   function update(v: Partial<Style>) {
     setStyle((old) => ({ ...old, ...v }));
   }
@@ -146,14 +309,16 @@ export default function App() {
         key,
         JSON.stringify({
           char: letter.char,
+
           style,
           speedVersion: 2,
+          picked,
           collapsed,
           inspect,
         }),
       );
     } catch {}
-  }, [letter, style, collapsed, inspect]);
+  }, [letter, style, collapsed, inspect, picked]);
   useEffect(() => {
     const resize = () => {
       shrink(compact.matches);
@@ -173,7 +338,14 @@ export default function App() {
     };
   }, []);
   return (
-    <div className={"workspace" + (focus ? " focus-only" : "")}>
+    <div
+      style={
+        {
+          "--glyph-font": face.family,
+        } as React.CSSProperties
+      }
+      className={"workspace" + (focus ? " focus-only" : "")}
+    >
       {small && (
         <button
           className="shade"
@@ -183,6 +355,8 @@ export default function App() {
         />
       )}
       <Library
+        script={script}
+        picker={<Picker {...{ scripts, script, change }} />}
         open={showLeft}
         {...{
           matches,
@@ -198,7 +372,7 @@ export default function App() {
         setQuery={setQuery}
       />
       <main>
-        {!focus && (!small || !drawer || drawer === "left") && (
+        {!writing && !focus && (!small || !drawer || drawer === "left") && (
           <button
             className="grip library-grip"
             aria-expanded={showLeft}
@@ -212,7 +386,7 @@ export default function App() {
             <ChevronRight className="fold" />
           </button>
         )}
-        {!focus && (!small || !drawer || drawer === "right") && (
+        {!writing && !focus && (!small || !drawer || drawer === "right") && (
           <button
             className="grip inspector-grip"
             aria-expanded={showRight}
@@ -228,93 +402,188 @@ export default function App() {
             <ChevronLeft className="fold" />
           </button>
         )}
-        <div className="tools">
-          <div className="identity">
-            <span lang="si">{letter.char}</span>
-            <strong>{letter.name}</strong>
-            <code>{letter.code}</code>
-          </div>
-          <div className="browse">
-            <button
-              className="icon"
-              title="이전 문자"
-              aria-label="이전 문자"
-              disabled={
-                !matches.length ||
-                (matches.length === 1 && matches[0] === letter)
-              }
-              onClick={() => next(-1)}
-            >
-              <ChevronLeft />
-            </button>
-            <button
-              className="icon"
-              title="다음 문자"
-              aria-label="다음 문자"
-              disabled={
-                !matches.length ||
-                (matches.length === 1 && matches[0] === letter)
-              }
-              onClick={() => next(1)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
-          <div className="tools-right">
-            <div className="zoom">
-              <button
-                className="icon"
-                aria-label="축소"
-                disabled={zoom <= 50}
-                onClick={() => setZoom(zoom - 10)}
-              >
-                <Minus />
-              </button>
-              <button aria-label="확대율 초기화" onClick={() => setZoom(100)}>
-                {zoom}%
-              </button>
-              <button
-                className="icon"
-                aria-label="확대"
-                disabled={zoom >= 150}
-                onClick={() => setZoom(zoom + 10)}
-              >
-                <Plus />
-              </button>
+        {!editing && (
+          <div className="tools">
+            <div className="identity">
+              <span lang={script.lang}>{letter.char}</span>
+              <strong>{letter.name}</strong>
+              {!active && !writing && doc.verification === "inferred-order" && (
+                <span
+                  className="inferred"
+                  title="자형을 바탕으로 추정한 순서입니다."
+                >
+                  획순 추정
+                </span>
+              )}
+              <code>{letter.code}</code>
             </div>
-            <button
-              className="icon"
-              title="집중 모드 (Esc)"
-              aria-label={focus ? "집중 모드 종료" : "집중 모드"}
-              onClick={() => {
-                expand(!focus);
-                openDrawer("");
-              }}
-            >
-              {focus ? <Minimize /> : <Maximize />}
-            </button>
-            {!focus && (
-              <button
-                className="icon"
-                title="JSON 내보내기"
-                aria-label="내보내기"
-                onClick={() => exportDraft(letter, style)}
-                disabled={!letter.paths.length}
-              >
-                <Download />
-              </button>
+            {writing ? (
+              <div className="writing-badge">
+                <PenLine />
+                내 필기
+              </div>
+            ) : (
+              <>
+                <div className="browse">
+                  <button
+                    className="icon"
+                    title="이전 문자"
+                    aria-label="이전 문자"
+                    disabled={
+                      !matches.length ||
+                      (matches.length === 1 && matches[0] === letter)
+                    }
+                    onClick={() => next(-1)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button
+                    className="icon"
+                    title="다음 문자"
+                    aria-label="다음 문자"
+                    disabled={
+                      !matches.length ||
+                      (matches.length === 1 && matches[0] === letter)
+                    }
+                    onClick={() => next(1)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+                {!focus && (
+                  <VersionSwitch
+                    key={letter.char}
+                    base={letter}
+                    items={items}
+                    active={active}
+                    choose={switchTake}
+                    write={() => {
+                      setWriting(true);
+                      openDrawer("");
+                      report("");
+                    }}
+                    remove={removeTake}
+                  />
+                )}
+                {!focus && (
+                  <button
+                    className="icon edit-toggle"
+                    disabled={!doc.paths.length}
+                    title="획 편집"
+                    aria-label="획 편집"
+                    onClick={() => {
+                      edit(true);
+                      openDrawer("");
+                    }}
+                  >
+                    <Spline />
+                  </button>
+                )}
+                <div className="tools-right">
+                  <div className="zoom">
+                    <button
+                      className="icon"
+                      aria-label="축소"
+                      disabled={zoom <= 50}
+                      onClick={() => setZoom(zoom - 10)}
+                    >
+                      <Minus />
+                    </button>
+                    <button
+                      aria-label="확대율 초기화"
+                      onClick={() => setZoom(100)}
+                    >
+                      {zoom}%
+                    </button>
+                    <button
+                      className="icon"
+                      aria-label="확대"
+                      disabled={zoom >= 150}
+                      onClick={() => setZoom(zoom + 10)}
+                    >
+                      <ZoomIn />
+                    </button>
+                  </div>
+                  <button
+                    className="icon"
+                    title="집중 모드 (Esc)"
+                    aria-label={focus ? "집중 모드 종료" : "집중 모드"}
+                    onClick={() => {
+                      expand(!focus);
+                      openDrawer("");
+                    }}
+                  >
+                    {focus ? <Minimize /> : <Maximize />}
+                  </button>
+                  {!focus && (
+                    <Files
+                      download={(html) =>
+                        !doc.paths.length
+                          ? report("먼저 필기를 저장하세요.")
+                          : download({ ...doc, style: spec }, !!html).catch(() =>
+                              report("파일을 만들 수 없습니다."),
+                            )
+                      }
+                      upload={upload}
+                    />
+                  )}
+                </div>
+              </>
             )}
           </div>
-        </div>
-        <Transport
-          key={letter.char}
-          {...{ letter, style, zoom, selection, select, hidden, next, update }}
-          reveal={reveal}
-        />
+        )}
+        {error && (
+          <button className="ink-error" role="alert" onClick={() => report("")}>
+            {error} ×
+          </button>
+        )}
+        {editing ? (
+          <Editor
+            doc={doc}
+            lang={script.lang}
+            style={spec}
+            save={(d) => storeTake(asTake(d))}
+            cancel={() => edit(false)}
+          />
+        ) : board ? (
+          <WritingBoard
+            prepare={(t) => prepare(script, letter, font, spec, t)}
+            letter={letter}
+            style={style}
+            save={async (take) => {
+              await storeTake(take);
+            }}
+            cancel={() => {
+              setWriting(false);
+              report("");
+            }}
+          />
+        ) : !doc.paths.length ? (
+          <div className="stage">
+            <button
+              className="script-trigger"
+              style={{ width: "auto" }}
+              onClick={() => setWriting(true)}
+            >
+              직접 필기
+            </button>
+          </div>
+        ) : (
+          <Transport
+            key={
+              (active?.id ?? letter.char) + ":" + font.id + ":" + font.weight
+            }
+            letter={shown}
+
+            {...{ style, zoom, selection, select, hidden, next, update }}
+            reveal={reveal}
+          />
+        )}
       </main>
       <Inspector
         open={showRight}
-        {...{ letter, style, update, hidden, select, selection }}
+        letter={shown}
+        {...{ style, update, hidden, select, selection }}
         toggle={(i) =>
           hide((old) =>
             old.includes(i) ? old.filter((j) => j !== i) : [...old, i],

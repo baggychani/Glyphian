@@ -23,13 +23,13 @@ body {
   margin: 0;
   font:
     450 14px/1.5 "Pretendard Variable",
-    "Noto Sans Sinhala Variable",
+    var(--glyph-font),
     sans-serif;
   color: var(--ink);
   letter-spacing: -0.012em;
   overflow: hidden;
 }
-[lang="si"] {
+:is(.identity, .tiles) span[lang] {
   font-family: "Noto Sans Sinhala Variable";
   letter-spacing: 0;
   font-weight: 460;
@@ -179,12 +179,12 @@ aside {
 }
 .tabs {
   position: relative;
-  gap: 20px;
+  gap: 0;
   border-bottom: 1px solid #dedfe8;
   margin-top: 9px;
 }
 .tabs button {
-  width: 56px;
+  width: calc(100% / var(--count));
   height: 42px;
   font-size: 15px;
   font-weight: 550;
@@ -207,16 +207,15 @@ aside {
   position: absolute;
   inset: auto auto -1px 0;
   height: 2.5px;
-  width: 56px;
+  width: calc(100% / var(--count));
+  transform: translateX(calc(100% * var(--index)));
   border-radius: 4px;
   background: var(--active);
   transition:
     transform var(--slide),
     opacity 0.18s;
 }
-.tabs[data-tab="자음"]::after {
-  transform: translateX(76px);
-}
+
 .tabs[data-search="true"]::after {
   opacity: 0;
 }
@@ -283,7 +282,7 @@ aside {
   color: #4732ba;
   border-color: #bdb3ff;
 }
-.tiles button [lang="si"] {
+.tiles button span[lang] {
   font-size: 22px;
   line-height: 30px;
 }
@@ -292,11 +291,11 @@ aside {
     510 14px/19px "Noto Roman",
     "Pretendard Variable",
     sans-serif;
-  color: #585e73;
+  color: #858b9d;
   letter-spacing: 0;
 }
 .tiles button[aria-current="true"] .roman {
-  color: #4633b2;
+  color: #675ac1;
   font-weight: 640;
 }
 .tiles.vowels {
@@ -306,7 +305,7 @@ aside {
 .tiles.vowels button {
   height: 76px;
 }
-.tiles.vowels button [lang="si"] {
+.tiles.vowels button :is(.identity, .tiles) span[lang] {
   font-size: 24px;
 }
 .tiles.vowels button:nth-child(odd) {
@@ -315,7 +314,7 @@ aside {
 .tiles.vowels button:nth-child(even) {
   margin-right: 4px;
 }
-.tiles.vowels button [lang="si"].wide {
+.tiles.vowels button :is(.identity, .tiles) span[lang].wide {
   font-size: 21px;
 }
 .tiles.vowels button:nth-child(4n + 2):after {
@@ -365,7 +364,7 @@ main {
   gap: 10px;
   white-space: nowrap;
 }
-.identity [lang="si"] {
+.identity span[lang] {
   font-size: 25px;
   line-height: 1.3;
 }
@@ -735,7 +734,7 @@ input[type="range"] {
     --space: 16px;
   }
 
-  .tiles button [lang="si"] {
+  .tiles button span[lang] {
     font-size: 20px;
   }
 }
@@ -806,7 +805,7 @@ input[type="range"] {
   .identity strong {
     font-size: 16px;
   }
-  .identity [lang="si"] {
+  .identity span[lang] {
     font-size: 21px;
   }
   .transport {
@@ -1080,4 +1079,9 @@ input[type="range"] {
     animation: none !important;
     transition: none !important;
   }
+}
+.inferred {
+  font-size: 13px;
+  color: var(--quiet);
+  white-space: nowrap;
 }

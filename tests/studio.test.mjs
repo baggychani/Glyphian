@@ -5,6 +5,7 @@ import { phase, adjacent, windowFor } from "../src/engine/motion.ts";
 import {
   defaults,
   ranges,
+  teachingSteps,
   restoreSpeed,
   speeds,
   wholeStroke,
@@ -17,8 +18,9 @@ test("standalone Sinhala inventory and search", () => {
   assert.equal(ordered.length, 59);
   assert.deepEqual(new Set(ordered), new Set(letters));
   assert.deepEqual(searchLetters("0d9c"), [first]);
-  assert.equal(searchLetters("ඥ")[0].paths.length, 0);
-  assert.ok(letters.filter((l) => l.paths.length > 0).length >= 16);
+  assert.equal(searchLetters("ඥ")[0].evidence, "shape-only");
+  assert.equal(letters.filter((l) => l.paths.length).length, 59);
+  assert.equal(letters.filter((l) => l.fsiPage).length, 32);
   assert.equal(letters.find((l) => l.char === "ෆ").name, "fa");
 });
 test("stroke intervals are continuous, ordered and clamped", () => {
@@ -83,12 +85,16 @@ test("every step starts and ends on the same full-letter clock", () => {
     const lengths = letter.paths.map((_, i) => 17 + i * 73);
     const full = windowFor(lengths, null);
     let cursor = full.start;
-    for (const p of ranges(letter.phaseEnds)) {
+    const steps = teachingSteps(letter.phaseEnds, letter.joinAfter);
+    assert.ok(steps.length >= 2 && steps.length <= 4, letter.char);
+    for (const p of steps) {
       const { start, end } = windowFor(lengths, p);
       assert.equal(start, cursor);
       assert.ok(end > start);
       assert.ok(Math.abs(phase(start, p.stroke, lengths) - p.from) < 1e-8);
-      assert.ok(Math.abs(phase(end, p.stroke, lengths) - p.to) < 1e-8);
+      assert.ok(
+        Math.abs(phase(end, p.lastStroke ?? p.stroke, lengths) - p.to) < 1e-8,
+      );
       cursor = end;
     }
     assert.equal(cursor, full.end);
@@ -102,6 +108,6 @@ test("first eight vowels have motion, a source and a complete sequence", () => {
     assert.ok(
       letter.paths.length > 0 && letter.paths.every((d) => d.startsWith("M ")),
     );
-    assert.ok(ranges(letter.phaseEnds).length >= 3);
+    assert.ok(teachingSteps(letter.phaseEnds, letter.joinAfter).length >= 2);
   }
 });

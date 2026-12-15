@@ -11,7 +11,10 @@
     "shortcut": "powershell.exe -NoProfile -File scripts/shortcut.ps1",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "update": "npm test && npm run build && npm run restart",
-    "icon": "node scripts/icon.mjs"
+    "icon": "node scripts/icon.mjs",
+    "build:sdk": "node scripts/build-sdk.mjs",
+    "predev": "npm run build:sdk",
+    "prebuild": "npm run build:sdk"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -19,6 +22,7 @@
     "@fontsource-variable/noto-sans-sinhala": "^5.3.1",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "fontkit": "^3.1.1",
     "lucide-react": "^1.92.0",
     "pretendard": "^1.3.9",
     "react": "^19.3.1",

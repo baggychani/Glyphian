@@ -1,5 +1,9 @@
-import type { Letter } from "./data/sinhala";
-import { phase } from "./engine/motion";
+import type { Letter } from "./engine/model";
+import { useMemo, useState, useEffect } from "react";
+import { PictureInPicture2, X } from "lucide-react";
+import { inkPath } from "./engine/ink";
+import { jerk } from "./engine/score";
+import { phase, windowFor } from "./engine/motion";
 import type { Selection, Style } from "./engine/selection";
 
 type Props = {
@@ -9,10 +13,12 @@ type Props = {
   hidden: number[];
   progress: number;
   lengths: number[];
+  penMs?: number;
   selection: Selection;
 };
 function piece(path: string, from: number, to: number, stroke: string) {
   if (to <= from) return null;
+  if (from === 0 && to >= 1 - 1e-9) return <path d={path} stroke={stroke} />;
   return (
     <path
       d={path}
@@ -33,7 +39,7 @@ export function Preview({
   return (
     <svg
       className="sample"
-      viewBox={letter.group === 0 ? "53 64 394 302" : "80 66 346 268"}
+      viewBox={letter.previewBox}
       aria-hidden="true"
       fill="none"
       strokeLinecap="round"
@@ -44,12 +50,20 @@ export function Preview({
         <path key={i} d={d} stroke={selection ? "#d6d8e1" : "currentColor"} />
       ))}
       {selection &&
-        piece(
-          letter.paths[selection.stroke],
-          selection.from,
-          selection.to,
-          "currentColor",
-        )}
+        letter.paths.map((path, i) => {
+          const last = selection.lastStroke ?? selection.stroke;
+          if (i < selection.stroke || i > last) return null;
+          return (
+            <g key={i}>
+              {piece(
+                path,
+                i === selection.stroke ? selection.from : 0,
+                i === last ? selection.to : 1,
+                "currentColor",
+              )}
+            </g>
+          );
+        })}
     </svg>
   );
 }
@@ -60,8 +74,94 @@ export function Stage({
   hidden,
   progress,
   lengths,
+  penMs,
   selection,
 }: Props) {
+  const { start, end } = windowFor(lengths, selection);
+  const geometry = useMemo(
+    () =>
+      letter.paths.map((d) => {
+        const p = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "path",
+        );
+        p.setAttribute("d", d);
+        return p;
+      }),
+    [letter],
+  );
+  const flight =
+    penMs === undefined
+      ? undefined
+      : letter.doc?.score.flights?.find(
+          (f) => penMs >= f.start && penMs < f.end,
+        );
+  function pen() {
+    if (penMs === undefined || progress >= end) return null;
+    let x, y;
+    if (flight) {
+      const u = (penMs - flight.start) / (flight.end - flight.start),
+        f = jerk(u);
+      x = flight.from[0] + f * (flight.to[0] - flight.from[0]);
+      y =
+        flight.from[1] +
+        f * (flight.to[1] - flight.from[1]) -
+        14 * Math.sin(u * Math.PI);
+    } else {
+      const i = geometry.findIndex((_, j) => phase(progress, j, lengths) < 1);
+      if (i < 0 || hidden.includes(i)) return null;
+      const p = geometry[i];
+      ({ x, y } = p.getPointAtLength(
+        phase(progress, i, lengths) * p.getTotalLength(),
+      ));
+    }
+    return (
+      <circle
+        cx={x}
+        cy={y}
+        r={flight ? 4 : 5}
+        fill={flight ? "#998dde" : "#6952eb"}
+        stroke="white"
+        strokeWidth={1.7}
+      />
+    );
+  }
+  const rawSamples = letter.doc?.rawSamples;
+  const hasRaw = !!(rawSamples && rawSamples.length);
+  const [pipOpen, setPipOpen] = useState(false);
+  useEffect(() => {
+    if (!hasRaw) setPipOpen(false);
+  }, [hasRaw, letter.char]);
+  const rawPaths = useMemo(
+    () => (rawSamples ? rawSamples.map((line) => inkPath(line)) : []),
+    [rawSamples],
+  );
+  const rawSync = useMemo(() => {
+    if (!rawPaths.length) return [];
+    const routeStrokes = letter.doc?.route?.strokes;
+    return rawPaths.map((d, rawIdx) => {
+      if (routeStrokes?.length) {
+        const indices: number[] = [];
+        routeStrokes.forEach((st, mi) => {
+          if (st.rawStrokeIndex === rawIdx && !st.autoCompleted)
+            indices.push(mi);
+        });
+        return { d, indices };
+      }
+      return { d, indices: rawIdx < lengths.length ? [rawIdx] : [] };
+    });
+  }, [rawPaths, letter.doc?.route, lengths.length]);
+  const rawPhase = (indices: number[], at: number) => {
+    if (!indices.length) return 0;
+    let total = 0,
+      done = 0;
+    for (const idx of indices) {
+      const len = lengths[idx] ?? 0;
+      total += len;
+      done += len * phase(at, idx, lengths);
+    }
+    return total > 0 ? done / total : 0;
+  };
   return (
     <div className={"stage " + (s.dots ? "dots" : "")}>
       <svg
@@ -85,69 +185,77 @@ export function Stage({
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-          {!letter.paths.length && (
-            <text
-              lang="si"
-              x="250"
-              y="252"
-              textAnchor="middle"
-              fill={s.ink}
-              fontSize={letter.char === "ඐ" ? 155 : 190}
-            >
-              {letter.char}
-            </text>
-          )}
           <g
             fill="none"
             strokeWidth={s.weight}
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <g>
-              {letter.paths.map((d, i) => (
-                <path
-                  key={d}
-                  d={d}
-                  stroke={s.ghost && !hidden.includes(i) ? "#e6e7ee" : "none"}
-                />
-              ))}
-            </g>
+            {s.ghost &&
+              letter.paths.map((d, i) =>
+                hidden.includes(i) ? null : (
+                  <path key={"g" + i} d={d} stroke="#e6e7ee" />
+                ),
+              )}
             {letter.paths.map((d, i) => {
-              if (!lengths[i] || hidden.includes(i)) return null;
-              if (!selection)
-                return (
-                  <g key={i}>
-                    {piece(
-                      d,
-                      0,
-                      i === 0
-                        ? Math.max(0.00001, phase(progress, i, lengths))
-                        : phase(progress, i, lengths),
-                      s.ink,
-                    )}
-                  </g>
-                );
-              const { stroke, from, to } = selection;
-              if (i < stroke) return <path key={i} d={d} stroke="#a5a6b7" />;
-              if (i > stroke) return null;
-              return (
-                <g key={i}>
-                  {piece(d, 0, from, "#a5a6b7")}
-                  {piece(
-                    d,
-                    from,
-                    Math.min(
-                      to,
-                      Math.max(from + 0.00001, phase(progress, i, lengths)),
-                    ),
-                    s.ink,
-                  )}
-                </g>
-              );
+              if (hidden.includes(i)) return null;
+              const from = phase(start, i, lengths);
+              return <g key={"b" + i}>{piece(d, 0, from, "#a5a6b7")}</g>;
+            })}
+            {letter.paths.map((d, i) => {
+              if (hidden.includes(i)) return null;
+              const from = phase(start, i, lengths),
+                to = phase(Math.min(end, progress), i, lengths);
+              return <g key={"k" + i}>{piece(d, from, to, s.ink)}</g>;
             })}
           </g>
+          {pen()}
         </g>
       </svg>
+      {hasRaw &&
+        (pipOpen ? (
+          <div className="raw-pip" role="region" aria-label="내 필기 원본">
+            <button
+              className="pip-close"
+              aria-label="내 필기 원본 닫기"
+              title="닫기"
+              onClick={() => setPipOpen(false)}
+            >
+              <X />
+            </button>
+            <svg
+              viewBox="0 0 500 400"
+              aria-hidden="true"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={Math.max(10, Math.round(s.weight * 0.78))}
+            >
+              {rawSync.map(({ d }, i) => (
+                <path key={"rg" + i} d={d} stroke="#e6e7ee" />
+              ))}
+              {rawSync.map(({ d, indices }, i) => {
+                const from = rawPhase(indices, start);
+                return <g key={"rb" + i}>{piece(d, 0, from, "#a5a6b7")}</g>;
+              })}
+              {rawSync.map(({ d, indices }, i) => {
+                const from = rawPhase(indices, start);
+                const to = rawPhase(indices, Math.min(end, progress));
+                return <g key={"rk" + i}>{piece(d, from, to, s.ink)}</g>;
+              })}
+            </svg>
+          </div>
+        ) : (
+          <button
+            className="pip-trigger"
+            aria-label="내 필기 원본 보기"
+            title="내 필기 원본 보기"
+            aria-expanded={false}
+            onClick={() => setPipOpen(true)}
+          >
+            <PictureInPicture2 />
+          </button>
+        ))}
     </div>
   );
 }
