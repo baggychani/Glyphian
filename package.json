@@ -1,0 +1,41 @@
+{
+  "name": "glyphian",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "launch": "node scripts/launch.mjs",
+    "restart": "node scripts/launch.mjs --restart",
+    "shortcut": "powershell.exe -NoProfile -File scripts/shortcut.ps1",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "update": "npm test && npm run build && npm run restart",
+    "icon": "node scripts/icon.mjs"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/noto-sans-sinhala": "^5.3.1",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.92.0",
+    "pretendard": "^1.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

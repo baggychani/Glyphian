@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.playwright/
+.playwright-cli/
+*.log
+*.tsbuildinfo
+.glyphian-restart
+
+# Local tooling, research cache, obsolete design exploration
+.agents/
+.references/
+docs/design/studio.png
+.env
+.env.*
+!.env.example
