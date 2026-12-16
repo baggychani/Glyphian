@@ -1,5 +1,7 @@
 import type { XY, Score, Track, Stamp, GlyphDocument } from "./model";
 import { windowFor, timeAt } from "./motion.ts";
+import { motionProfile } from "./motionProfile.ts";
+import { parseSvgPath, type PathSeg } from "./bezier.ts";
 import type { Selection } from "./selection";
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const lengthOf = (line: XY[]) =>
@@ -19,81 +21,72 @@ function invJerk(v: number) {
   }
   return (lo + hi) / 2;
 }
+// Limit the start/end envelope on long strokes. At the edge of the
+// envelope, inverse minimum jerk has slope 1 / jerk'(0.5) = 8/15.
+// Matching that slope to the middle removes any jump in writing speed.
+function strokeClock(length: number) {
+  const edge = Math.min(0.5, 48 / length);
+  const slope = 0.64 + 0.36 * (8 / 15);
+  const duration = 2 * edge + (1 - 2 * edge) * slope;
+  return (u: number) => {
+    const x = Math.min(u, 1 - u);
+    const time =
+      x < edge
+        ? 0.64 * x + 0.72 * edge * invJerk(x / (2 * edge))
+        : edge + (x - edge) * slope;
+    return u <= 0.5 ? time / duration : 1 - time / duration;
+  };
+}
 export function score(
   track: Track,
   lines: XY[][],
   lengths: number[],
   recorded: boolean,
+  geometry?: PathSeg[][],
 ): Score {
   const flights: NonNullable<Score["flights"]> = [];
   const ticks: Stamp[] = [],
     landmarks: Score["landmarks"] = [];
   let ms = 0;
   lines.forEach((line, s) => {
-    const n = line.length - 1;
-    const point = (i: number) => line[Math.min(n, Math.max(0, i))];
-    const angle = (i: number) =>
-      Math.atan2(
-        point(i + 3)[1] - point(i - 3)[1],
-        point(i + 3)[0] - point(i - 3)[0],
-      );
-    const turns = line.map((_, i) =>
-      Math.acos(
-        Math.max(-1, Math.min(1, Math.cos(angle(i + 3) - angle(i - 3)))),
-      ),
+    const manual = (track.marks ?? []).filter((m) => m.stroke === s);
+    const profile = motionProfile(
+      geometry?.[s] ?? parseSvgPath(track.paths[s]),
+      lengths[s],
+      manual.map((m) => m.fraction),
     );
-    const stops = [0];
-    let rotation = 0;
-    for (let i = 1; i < n; i++) {
-      const delta = angle(i) - angle(i - 1);
-      rotation += Math.atan2(Math.sin(delta), Math.cos(delta));
-      if (Math.abs(rotation) > Math.PI * 1.8) {
-        landmarks.push({ stroke: s, fraction: i / n, kind: "loop" });
-        rotation = 0;
-      }
-      if (
-        i - stops.at(-1)! >= 8 &&
-        i < n - 6 &&
-        // A regular loop has sustained curvature. Split only at a distinct peak.
-        turns[i] > 0.87 &&
-        turns[i] >
-          0.24 + (turns[Math.max(0, i - 6)] + turns[Math.min(n, i + 6)]) / 2 &&
-        turns[i] === Math.max(...turns.slice(i - 5, i + 6))
-      ) {
-        stops.push(i);
-        landmarks.push({ stroke: s, fraction: i / n, kind: "turn" });
-        rotation = 0;
-      }
-    }
-    for (const mark of track.marks ?? [])
-      if (mark.stroke === s) {
-        const cut = Math.round(mark.fraction * n);
-        if (cut > 0 && cut < n && !stops.includes(cut)) stops.push(cut);
-        landmarks.push({ ...mark, kind: "manual" });
-      }
-    stops.sort((a, b) => a - b);
-    stops.push(n);
+    const tempos = track.tempos.filter((t) => t.stroke === s).reverse();
+    const boundaries = [...new Set(tempos.flatMap((t) => [t.from, t.to]))]
+      .filter((u) => u > 0 && u < 1)
+      .sort((a, b) => a - b);
     const tempo = (u: number) =>
-      track.tempos
-        .slice()
-        .reverse()
-        .find((t) => t.stroke === s && t.from <= u && u < t.to)?.factor ?? 1;
+      tempos.find((t) => t.from <= u && u < t.to)?.factor ?? 1;
     const add = (u: number, dt: number) => {
       ms += dt;
       ticks.push({ ms, at: timeAt(lengths, s, u) });
     };
     const matchedStroke = track.route?.strokes[s];
-    const matchedTiming =
-      recorded && matchedStroke && !matchedStroke.autoCompleted
-        ? matchedStroke.timing
-        : undefined;
-    const raw =
-      recorded && !track.route ? track.samples?.[s] : undefined;
+    const matchedTiming = recorded
+      ? (track.editedTiming?.[s] ??
+        (matchedStroke?.autoCompleted ? undefined : matchedStroke?.timing))
+      : undefined;
+    const raw = recorded && !track.route ? track.samples?.[s] : undefined;
     if (s) {
       const prev = lines[s - 1].at(-1)!;
       const prevMatched = track.route?.strokes[s - 1];
       let recordedLift: number | undefined;
+      const prevEnd = track.editedTiming?.[s - 1]?.at(-1)?.time;
       if (
+        recorded &&
+        matchedTiming?.length &&
+        prevEnd !== undefined &&
+        matchedTiming[0].time > prevEnd
+      ) {
+        recordedLift = Math.min(
+          900,
+          Math.max(40, matchedTiming[0].time - prevEnd),
+        );
+      } else if (
         recorded &&
         matchedStroke &&
         prevMatched &&
@@ -126,19 +119,53 @@ export function score(
       ms += Math.max(0, lift);
       landmarks.push({ stroke: s - 1, fraction: 1, kind: "lift" });
     }
+    const events = [
+      ...profile.turns.map((fraction) => ({
+        stroke: s,
+        fraction,
+        kind: "turn",
+      })),
+      ...profile.loops.map((fraction) => ({
+        stroke: s,
+        fraction,
+        kind: "loop",
+      })),
+      ...manual.map((m) => ({ ...m, kind: "manual" })),
+    ];
+    events.sort((a, b) => a.fraction - b.fraction);
+    for (const event of events) landmarks.push(event);
     add(0, 0);
+    // Split at user-defined tempo boundaries, even inside a sparse recorded
+    // interval. A stationary sample still contributes its full dwell time.
+    let boundary = 0,
+      prevU = 0;
+    const advance = (u: number, dt: number) => {
+      let from = prevU;
+      while (boundary < boundaries.length && boundaries[boundary] < u) {
+        const cut = boundaries[boundary++];
+        if (cut <= from) continue;
+        add(cut, (dt * (cut - from)) / (u - prevU) / tempo(from));
+        from = cut;
+      }
+      add(
+        u,
+        (from === prevU ? dt : (dt * (u - from)) / (u - prevU)) / tempo(from),
+      );
+      prevU = u;
+    };
     if (matchedTiming && matchedTiming.length >= 2) {
       const totalDist = matchedTiming.at(-1)!.distance;
       const totalMs = matchedTiming.at(-1)!.time - matchedTiming[0].time;
       if (totalDist > 0 && totalMs > 0) {
         for (let i = 1; i < matchedTiming.length; i++) {
-          const dt = Math.max(0, matchedTiming[i].time - matchedTiming[i - 1].time);
-          const uPrev = matchedTiming[i - 1].distance / totalDist;
+          const dt = Math.max(
+            0,
+            matchedTiming[i].time - matchedTiming[i - 1].time,
+          );
           const uCur = matchedTiming[i].distance / totalDist;
-          add(uCur, dt / tempo(uPrev));
+          advance(uCur, dt);
         }
-        if (matchedTiming.at(-1)!.distance < totalDist) add(1, 0);
-      } else add(1, Math.max(90, totalMs) / tempo(0));
+      } else advance(1, Math.max(90, totalMs));
       return;
     }
     if (raw) {
@@ -148,46 +175,37 @@ export function score(
       const total = distances.at(-1)!;
       if (total > 0 && raw.at(-1)![2] > raw[0][2]) {
         for (let i = 1; i < raw.length; i++)
-          add(
-            distances[i] / total,
-            (raw[i][2] - raw[i - 1][2]) / tempo(distances[i - 1] / total),
-          );
-      } else add(1, Math.max(90, raw.at(-1)![2] - raw[0][2]) / tempo(0));
+          advance(distances[i] / total, raw[i][2] - raw[i - 1][2]);
+      } else advance(1, Math.max(90, raw.at(-1)![2] - raw[0][2]));
       return;
     }
-    // Curvature power law and minimum-jerk onset/settling within each submovement.
-    for (let k = 1; k < stops.length; k++) {
-      const a = stops[k - 1],
-        b = stops[k],
-        len = (lengths[s] * (b - a)) / n;
-      const base = Math.max(95, len / 0.36);
-      let prev = 0;
-      for (let i = a + 1; i <= b; i++) {
-        const u = (i - a) / (b - a);
-        const v = 0.64 * u + 0.36 * invJerk(u);
-        const local = turns.slice(Math.max(i - 3, 0), i + 3);
-        // Regularized two-thirds power law: tangential speed proportional to curvature^(-1/3).
-        const curvature =
-          local.reduce((x, y) => x + y, 0) /
-          local.length /
-          Math.max(1, (6 * lengths[s]) / n);
-        add(
-          i / n,
-          (base * (v - prev) * Math.cbrt(1 + 25 * curvature)) /
-            tempo((i - 0.5) / n),
-        );
-        prev = v;
-      }
+    // One onset and one release per pen-down stroke. Neither an authored
+    // phase nor a turn resets the minimum-jerk clock or its duration floor.
+    const { weights } = profile;
+    const positionTime = strokeClock(lengths[s]);
+    let elapsed = 0,
+      previous = 0;
+    for (let i = 0; i < weights.length; i++) {
+      const u = (i + 1) / weights.length;
+      const eased = positionTime(u);
+      weights[i] *= ((eased - previous) * lengths[s]) / 0.36;
+      elapsed += weights[i];
+      previous = eased;
     }
+    const scale = Math.max(1, 95 / elapsed);
+    for (let i = 0; i < weights.length; i++)
+      advance((i + 1) / weights.length, weights[i] * scale);
   });
   return {
     ticks,
     flights,
     landmarks,
-    model: "curvature-minimum-jerk-v2",
+    model: "curvature-minimum-jerk-v3",
     mode:
       recorded &&
-      (track.samples || track.route?.strokes.some((st) => st.timing?.length))
+      (track.samples ||
+        track.editedTiming?.some((row) => row.length) ||
+        track.route?.strokes.some((st) => st.timing?.length))
         ? "recorded"
         : "natural",
   };

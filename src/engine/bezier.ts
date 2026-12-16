@@ -452,7 +452,10 @@ export function samplePathPoints(
   spacing = 3,
   limit = 1600,
 ): XY[] {
-  const segs = parseSvgPath(d);
+  return sampleSegments(parseSvgPath(d), spacing, limit);
+}
+
+export function sampleSegments(segs: PathSeg[], spacing = 3, limit = 1600): XY[] {
   if (!segs.length) return [];
   const cum: number[] = [0];
   for (const s of segs) cum.push(cum[cum.length - 1] + s.length);

@@ -406,7 +406,8 @@ function Studio({
           <div className="tools">
             <div className="identity">
               <span lang={script.lang}>{letter.char}</span>
-              <strong>{letter.name}</strong>
+              {letter.name && <strong>{letter.name}</strong>}
+              <code>{letter.code}</code>
               {!active && !writing && doc.verification === "inferred-order" && (
                 <span
                   className="inferred"
@@ -415,7 +416,6 @@ function Studio({
                   획순 추정
                 </span>
               )}
-              <code>{letter.code}</code>
             </div>
             {writing ? (
               <div className="writing-badge">

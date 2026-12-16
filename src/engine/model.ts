@@ -80,6 +80,8 @@ export type Track = {
   tempos: Segment[];
   lifts: number[];
   samples?: Recording;
+  // Per-stroke progress after a manual edit has invalidated the geometric match.
+  editedTiming?: { time: number; distance: number }[][];
   route?: MatchedRoute;
   manual?: boolean;
   recorded?: boolean;

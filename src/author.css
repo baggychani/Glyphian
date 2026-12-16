@@ -80,6 +80,42 @@
 .workarea circle {
   cursor: grab;
 }
+.join-preview {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+.join-preview > svg {
+  width: 100%;
+  height: min(40dvh, 315px);
+  background: var(--panel);
+  border-radius: 14px;
+}
+.join-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.join-choices button {
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 580;
+}
+.join-choices button:not(:disabled):hover {
+  background: var(--panel);
+}
+.join-choices button:nth-child(2) {
+  color: var(--active);
+  background: var(--wash);
+}
+.join-choices button:last-child {
+  background: var(--active);
+  color: white;
+}
+.join-choices button:last-child:hover {
+  background: #4733b8;
+}
 
 /* Top Floating Pill Toolbar */
 .editor-topbar {

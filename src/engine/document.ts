@@ -20,7 +20,7 @@ import {
   type Graph,
 } from "./shape.ts";
 import { score, lengthOf } from "./score.ts";
-import { pathTotalLength } from "./bezier.ts";
+import { parseSvgPath, sampleSegments } from "./bezier.ts";
 import { matchHandwritingToBase } from "./strokeMatching.ts";
 import { teachingSteps } from "./selection.ts";
 import { timeAt } from "./motion.ts";
@@ -88,21 +88,37 @@ export function project(base: Track, lines: XY[][]) {
   });
   return { phaseEnds: ends, joinAfter: [...joins] };
 }
+function motionFor(track: Track) {
+  const geometry = track.paths.map((d, i) => parseSvgPath(d, i));
+  const lines = geometry.map((parts) => sampleSegments(parts)),
+    lengths = geometry.map((parts) =>
+      Math.max(
+        0.01,
+        parts.reduce((sum, part) => sum + part.length, 0),
+      ),
+    );
+  const motion = score(
+    track,
+    lines,
+    lengths,
+    track.recorded === true,
+    geometry,
+  );
+  return { lines, lengths, motion };
+}
 export function rebuild(
   doc: GlyphDocument,
   track: Track,
   revision?: Revision,
   experimental = false,
 ): GlyphDocument {
-  const lines = samples(track.paths),
-    lengths = track.paths.map((d) => Math.max(0.01, pathTotalLength(d)));
+  const { lines, lengths, motion } = motionFor(track);
   const { regions, coverage } = experimental
     ? partition(graphFor(doc.font), lines)
     : {
         regions: { width: 500, height: 400, runs: [] },
         coverage: track.route ? track.route.coverage : 0,
       };
-  const motion = score(track, lines, lengths, track.recorded === true);
   const method = !experimental
     ? track.route
       ? "stroke-order-transfer-v1"
@@ -116,6 +132,7 @@ export function rebuild(
     ...doc,
     ...track,
     samples: track.samples,
+    editedTiming: track.editedTiming,
     route: track.route,
     automatic: track.automatic,
     manual: track.manual,
@@ -163,6 +180,7 @@ export function trackFrom(doc: GlyphDocument): Track {
     tempos,
     lifts,
     samples,
+    editedTiming,
     route,
     manual,
     recorded,
@@ -177,6 +195,7 @@ export function trackFrom(doc: GlyphDocument): Track {
     tempos,
     lifts,
     samples,
+    editedTiming,
     route,
     manual,
     recorded,
@@ -186,8 +205,8 @@ export function trackFrom(doc: GlyphDocument): Track {
   };
 }
 export function inputPhases(l: Letter, paths: string[]) {
-  const lines = samples(paths);
-  if (l.paths.length && l.phaseEnds.length) return project(trackOf(l), lines);
+  if (l.paths.length && l.phaseEnds.length)
+    return project(trackOf(l), samples(paths));
   const track: Track = {
     paths,
     lifts: [],
@@ -195,7 +214,8 @@ export function inputPhases(l: Letter, paths: string[]) {
     phaseEnds: [],
     joinAfter: [],
   };
-  const marks = score(track, lines, lines.map(lengthOf), false).landmarks;
+  const { lines, motion } = motionFor(track);
+  const marks = motion.landmarks;
   return {
     phaseEnds: lines.map((_, i) => [
       ...marks
@@ -290,8 +310,20 @@ function compose(
         prior.fit.method !== "authored-svg" &&
         prior.fit.method !== "stroke-order-transfer-v1" &&
         prior.originalPaths.length === prior.paths.length;
-      if (!recover)
-        return { ...prior, style: { ...prior.style, mode: "center" } };
+      if (!recover) {
+        // Upgrade only auto-generated v2 timing in the Studio's working copy.
+        // Keep recorded timing, stored files and SDK playback untouched.
+        const style = { ...prior.style, mode: "center" as const };
+        if (
+          prior.score.model === "curvature-minimum-jerk-v2" &&
+          prior.score.mode === "natural" &&
+          !prior.recorded
+        ) {
+          const { lengths, motion } = motionFor(trackFrom(prior));
+          return { ...prior, style, lengths, score: motion };
+        }
+        return { ...prior, style };
+      }
       const paths = prior.originalPaths;
       const boundaries =
         prior.version === "handwriting"

@@ -6,6 +6,25 @@ const fail = (): never => {
 };
 function checkTrack(t: Track) {
   if (
+    t.editedTiming !== undefined &&
+    (!Array.isArray(t.editedTiming) ||
+      t.editedTiming.length !== t.paths.length ||
+      t.editedTiming.some(
+        (row) =>
+          !Array.isArray(row) ||
+          row.some(
+            (p, i) =>
+              !Number.isFinite(p.time) ||
+              !Number.isFinite(p.distance) ||
+              p.distance < 0 ||
+              p.distance > 1 ||
+              (i > 0 &&
+                (p.time < row[i - 1].time || p.distance < row[i - 1].distance)),
+          ),
+      ))
+  )
+    fail();
+  if (
     !Array.isArray(t.paths) ||
     !t.paths.length ||
     t.paths.length > 128 ||

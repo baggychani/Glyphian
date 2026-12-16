@@ -34,6 +34,11 @@
 .versions .takes-more {
   padding: 0 4px;
 }
+/* The saved-version trigger can appear after IndexedDB finishes loading.
+   Reserve its width outside the pill so the edit button stays put. */
+.tools .version-box:not(:has(.takes-more)) {
+  margin-inline-end: 26px;
+}
 .versions button:hover,
 .small-menu button:hover,
 .keep:hover {
@@ -485,6 +490,9 @@
   }
 }
 @container (max-width:550px) {
+  .tools {
+    --identity-width: 98px;
+  }
   .tools .zoom {
     display: none;
   }
@@ -515,6 +523,12 @@
   }
 }
 @container (max-width:390px) {
+  .tools {
+    --identity-width: 88px;
+  }
+  .tools .version-box:not(:has(.takes-more)) {
+    margin-inline-end: 24px;
+  }
   .tools-right .icon[aria-label="내보내기"] {
     display: flex;
   }

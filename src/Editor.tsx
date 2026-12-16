@@ -27,8 +27,20 @@ import type {
   XY,
   Revision,
 } from "./engine/model";
-import { parseSvgPath, reverseSeg, serializeSegments } from "./engine/bezier";
-import { curve, pathSamples } from "./engine/shape";
+import { pathSamples } from "./engine/shape";
+import { connection, localEdit } from "./engine/editGeometry";
+import {
+  splitStroke,
+  mergeStrokes,
+  reverseStroke,
+  dragStroke,
+} from "./engine/editTrack";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { trackFrom, rebuild } from "./engine/document";
 import { Demo, Comparison } from "./Demo";
 import { HoldDangerButton } from "./HoldDangerButton";
@@ -39,12 +51,6 @@ const liftPresets: { label: string; ms: number | undefined }[] = [
   { label: "보통", ms: 220 },
   { label: "여유", ms: 420 },
 ];
-
-function reverseExactPath(d: string): string {
-  const segs = parseSvgPath(d);
-  if (!segs.length) return d;
-  return serializeSegments(segs.reverse().map(reverseSeg));
-}
 
 export function Editor({
   doc,
@@ -76,14 +82,37 @@ export function Editor({
   const t = history[cursor].track;
   const line = t.paths[s];
   const last = s === t.paths.length - 1;
-  const multiSubpath = (line.match(/\bM\b/g)?.length ?? 0) > 1;
+  const multiSubpath = (line.match(/M/gi)?.length ?? 0) > 1;
   const row = t.phaseEnds[s];
   const boundaries = row.slice(0, -1);
-  const [drag, setDrag] = useState<XY[] | null>(null);
+  const [drag, setDrag] = useState<{ index: number; target: XY } | null>(null);
+  const [confirmLink, setConfirmLink] = useState(false);
+  const link = useMemo(
+    () => (last ? undefined : connection(line, t.paths[s + 1])),
+    [line, last, t.paths, s],
+  );
+  const hasTiming = !!(
+    t.samples ||
+    t.editedTiming?.some((row) => row.length > 1) ||
+    t.route?.strokes.some(
+      (st) => !st.autoCompleted && (st.timing?.length ?? 0) > 1,
+    )
+  );
+
   const handle = useRef(-1);
 
   const nodes = useMemo(() => pathSamples(line, 17, 60), [line]);
-  const pts = drag ?? nodes;
+  const edit = useMemo(() => {
+    if (!drag || !nodes[drag.index]) return null;
+    const [x, y] = nodes[drag.index];
+    const dx = drag.target[0] - x,
+      dy = drag.target[1] - y;
+    if (Math.hypot(dx, dy) < 0.1) return null;
+    return localEdit(line, drag.index / (nodes.length - 1), dx, dy);
+  }, [line, nodes, drag]);
+  const pts = edit
+    ? nodes.map((_, i) => edit.point(i / (nodes.length - 1)))
+    : nodes;
   const path = useMemo(() => pathSamples(line, 2), [line]);
   const at = (f: number) => path[Math.round(f * (path.length - 1))] ?? path[0];
 
@@ -109,7 +138,9 @@ export function Editor({
         .sort((a, b) => a.fraction - b.fraction),
     [t.marks, s],
   );
-  const dirty = cursor !== (old?.cursor ?? 0);
+  const dirty = old
+    ? history[cursor] !== old.history[old.cursor]
+    : cursor !== 0;
 
   function jump(i: number, index = s) {
     seek(i);
@@ -147,6 +178,7 @@ export function Editor({
 
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (confirmLink) return;
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
@@ -170,7 +202,7 @@ export function Editor({
     const revision: Revision = {
       history,
       cursor,
-      verified: old?.verified ?? false,
+      verified: !dirty && !!old?.verified,
       source: old?.source ?? "",
       notes: old?.notes ?? "",
       date: new Date().toISOString(),
@@ -179,7 +211,8 @@ export function Editor({
       ...rebuild(doc, t, revision),
       style,
       version: "edited",
-      verification: old?.verified
+      rawSamples: doc.rawSamples ?? doc.samples,
+      verification: revision.verified
         ? "user-verified"
         : t.automatic
           ? "inferred-order"
@@ -191,7 +224,7 @@ export function Editor({
         revisionDate: old?.date,
       },
     });
-  }, [history, cursor, t, doc, style, old]);
+  }, [history, cursor, t, doc, style, old, dirty]);
 
   const demo = useMemo(() => (preview ? saved() : null), [saved, preview]);
 
@@ -203,128 +236,60 @@ export function Editor({
     });
   }
 
-  function route(name: string, d: string, reverse = false) {
-    apply(name, {
-      manual: true,
-      paths: t.paths.map((v, i) => (i === s ? d : v)),
-      phaseEnds: t.phaseEnds.map((r, i) =>
-        i === s && reverse ? [...boundaries.map((v) => 1 - v).reverse(), 1] : r,
-      ),
-      ...(reverse
-        ? {
-            recorded: false,
-            samples: undefined,
-            marks: t.marks?.map((a) =>
-              a.stroke === s ? { ...a, fraction: 1 - a.fraction } : a,
-            ),
-            tempos: t.tempos.map((a) =>
-              a.stroke === s ? { ...a, from: 1 - a.to, to: 1 - a.from } : a,
-            ),
-          }
-        : {}),
-    });
+  function split() {
+    const f = boundaries.find((v) => Math.abs(v - u) <= 0.0005) ?? u;
+    const patch = splitStroke(t, s, f);
+    if (patch) {
+      apply("획 분리", patch);
+      point(0.5);
+    }
   }
-
-  function restructure(op: "split" | "merge" | "delete" | "left" | "right") {
-    const list = t.paths.map((d, i) => ({
-      d,
-      row: t.phaseEnds[i],
-      i,
-      rs: t.route?.strokes[i],
-    }));
+  function merge() {
+    if (!link) return;
+    apply("획 합치기", mergeStrokes(t, s, link));
+    point(Math.max(0.01, Math.min(0.99, link.a)));
+    setConfirmLink(false);
+  }
+  function restructure(op: "left" | "right" | "delete") {
+    const order = t.paths.map((_, i) => i);
     let index = s;
-    if (op === "split") {
-      const p = Math.max(
-          1,
-          Math.min(path.length - 2, Math.round((path.length - 1) * u)),
-        ),
-        f = p / (path.length - 1);
-      if (!p || p === path.length - 1) return;
-      list.splice(
-        s,
-        1,
-        {
-          d: curve(path.slice(0, p + 1)),
-          row: [
-            ...boundaries.filter((v) => v < f - 0.005).map((v) => v / f),
-            1,
-          ],
-          i: -1,
-          rs: undefined,
-        },
-        {
-          d: curve(path.slice(p)),
-          row: [
-            ...boundaries
-              .filter((v) => v > f + 0.005)
-              .map((v) => (v - f) / (1 - f)),
-            1,
-          ],
-          i: -1,
-          rs: undefined,
-        },
-      );
-    } else if (op === "merge") {
-      const b = pathSamples(t.paths[s + 1], 2);
-      const ratio = (path.length - 1) / (path.length + b.length - 2);
-      list.splice(s, 2, {
-        d: curve([...path, ...b]),
-        row: [
-          ...row.map((v) => ratio * v),
-          ...t.phaseEnds[s + 1].map((v) =>
-            v === 1 ? 1 : ratio + (1 - ratio) * v,
-          ),
-        ],
-        i: -1,
-        rs: undefined,
-      });
-    } else if (op === "delete") {
-      list.splice(s, 1);
-      index = Math.min(index, list.length - 1);
+    if (op === "delete") {
+      order.splice(s, 1);
+      index = Math.min(s, order.length - 1);
     } else {
       index = s + (op === "left" ? -1 : 1);
-      [list[s], list[index]] = [list[index], list[s]];
+      [order[s], order[index]] = [order[index], order[s]];
     }
-    const joins: number[] = [];
-    list.forEach((a, j) => {
-      if (t.joinAfter.includes(a.i) && list[j + 1]?.i === a.i + 1)
-        joins.push(j);
-    });
-    const keepRoute =
-      (op === "left" || op === "right" || op === "delete") &&
-      !!t.route &&
-      list.every((v) => !!v.rs);
+    const remap = (i: number) => order.indexOf(i);
+    const joins = t.joinAfter
+      .map((i) => [remap(i), remap(i + 1)])
+      .filter(([a, b]) => a >= 0 && b === a + 1)
+      .map(([a]) => a);
     apply(
+      { left: "순서 변경", right: "순서 변경", delete: "획 삭제" }[op],
       {
-        split: "획 분리",
-        merge: "획 합치기",
-        delete: "획 삭제",
-        left: "순서 변경",
-        right: "순서 변경",
-      }[op],
-      {
-        paths: list.map((v) => v.d),
-        phaseEnds: list.map((v) => v.row),
+        paths: order.map((i) => t.paths[i]),
+        phaseEnds: order.map((i) => t.phaseEnds[i]),
         joinAfter: joins,
         manual: true,
-        recorded: keepRoute ? t.recorded : false,
-        samples: keepRoute ? t.samples : undefined,
-        route: keepRoute
-          ? { ...t.route!, strokes: list.map((v) => v.rs!) }
+        route: t.route
+          ? { ...t.route, strokes: order.map((i) => t.route!.strokes[i]) }
+          : undefined,
+        samples: t.route
+          ? t.samples
+          : t.samples
+            ? order.map((i) => t.samples![i])
+            : undefined,
+        editedTiming: t.editedTiming
+          ? order.map((i) => t.editedTiming![i])
           : undefined,
         marks: t.marks
-          ?.map((a) => ({
-            ...a,
-            stroke: list.findIndex((v) => v.i === a.stroke),
-          }))
-          .filter((a) => a.stroke >= 0),
-        lifts: list.slice(0, -1).map((a) => t.lifts[a.i]),
+          ?.map((m) => ({ ...m, stroke: remap(m.stroke) }))
+          .filter((m) => m.stroke >= 0),
+        lifts: order.slice(0, -1).map((i) => t.lifts[i]),
         tempos: t.tempos
-          .map((a) => ({
-            ...a,
-            stroke: list.findIndex((v) => v.i === a.stroke),
-          }))
-          .filter((a) => a.stroke >= 0),
+          .map((m) => ({ ...m, stroke: remap(m.stroke) }))
+          .filter((m) => m.stroke >= 0),
       },
       index,
     );
@@ -335,7 +300,7 @@ export function Editor({
     play(false);
   };
 
-  const currentLift = t.lifts[s];
+  const currentLift = t.lifts[s] ?? undefined;
   const activeLiftPreset =
     currentLift === undefined
       ? 0
@@ -363,108 +328,108 @@ export function Editor({
             </div>
           </div>
           <div className="editor-topbar">
-          <div className="editor-group">
-            <button
-              type="button"
-              className="editor-icon-btn"
-              title="실행 취소 (Ctrl+Z)"
-              aria-label="실행 취소"
-              disabled={!cursor}
-              onClick={() => jump(cursor - 1)}
-            >
-              <Undo2 />
-            </button>
-            <button
-              type="button"
-              className="editor-icon-btn"
-              title="다시 실행 (Ctrl+Shift+Z)"
-              aria-label="다시 실행"
-              disabled={cursor === history.length - 1}
-              onClick={() => jump(cursor + 1)}
-            >
-              <Redo2 />
-            </button>
-            <div className="editor-history-wrap" ref={historyRef}>
+            <div className="editor-group">
               <button
                 type="button"
-                className="editor-pill-btn"
-                aria-expanded={historyOpen}
-                aria-pressed={historyOpen}
-                disabled={history.length <= 1}
-                onClick={() => setHistoryOpen((v) => !v)}
+                className="editor-icon-btn"
+                title="실행 취소 (Ctrl+Z)"
+                aria-label="실행 취소"
+                disabled={!cursor}
+                onClick={() => jump(cursor - 1)}
               >
-                <History />
-                <span>이력</span>
-                {history.length > 1 && (
-                  <small className="editor-badge">{cursor + 1}</small>
-                )}
+                <Undo2 />
               </button>
-              {historyOpen && (
-                <div className="editor-history-menu" role="menu">
-                  {history.map((h, i) => (
-                    <button
-                      type="button"
-                      key={i}
-                      role="menuitemradio"
-                      aria-checked={i === cursor}
-                      aria-pressed={i === cursor}
-                      onClick={() => jump(i)}
-                    >
-                      <span className="hist-step">{i + 1}</span>
-                      <span>{h.name}</span>
-                      {i === cursor && <Check className="hist-check" />}
-                    </button>
-                  ))}
-                </div>
-              )}
+              <button
+                type="button"
+                className="editor-icon-btn"
+                title="다시 실행 (Ctrl+Shift+Z)"
+                aria-label="다시 실행"
+                disabled={cursor === history.length - 1}
+                onClick={() => jump(cursor + 1)}
+              >
+                <Redo2 />
+              </button>
+              <div className="editor-history-wrap" ref={historyRef}>
+                <button
+                  type="button"
+                  className="editor-pill-btn"
+                  aria-expanded={historyOpen}
+                  aria-pressed={historyOpen}
+                  disabled={history.length <= 1}
+                  onClick={() => setHistoryOpen((v) => !v)}
+                >
+                  <History />
+                  <span>이력</span>
+                  {history.length > 1 && (
+                    <small className="editor-badge">{cursor + 1}</small>
+                  )}
+                </button>
+                {historyOpen && (
+                  <div className="editor-history-menu" role="menu">
+                    {history.map((h, i) => (
+                      <button
+                        type="button"
+                        key={i}
+                        role="menuitemradio"
+                        aria-checked={i === cursor}
+                        aria-pressed={i === cursor}
+                        onClick={() => jump(i)}
+                      >
+                        <span className="hist-step">{i + 1}</span>
+                        <span>{h.name}</span>
+                        {i === cursor && <Check className="hist-check" />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-          <i className="editor-sep" />
-          <div className="editor-group">
-            <button
-              type="button"
-              className="editor-pill-btn"
-              aria-pressed={raw}
-              onClick={() => {
-                overlay(!raw);
-                play(false);
-              }}
-            >
-              <Layers />
-              <span>원본 비교</span>
-            </button>
-            {t.samples && (
+            <i className="editor-sep" />
+            <div className="editor-group">
               <button
                 type="button"
                 className="editor-pill-btn"
-                aria-pressed={preview && compare}
+                aria-pressed={raw}
                 onClick={() => {
-                  setCompare(true);
-                  play(!preview || !compare);
+                  overlay(!raw);
+                  play(false);
                 }}
               >
-                <Columns2 />
-                <span>리듬 비교</span>
+                <Layers />
+                <span>원본 비교</span>
               </button>
-            )}
-            <button
-              type="button"
-              className="editor-pill-btn"
-              aria-pressed={preview && !compare}
-              onClick={() => {
-                setCompare(false);
-                play(!preview || compare);
-              }}
-            >
-              {preview && !compare ? <Pause /> : <Play />}
-              <span>미리보기</span>
-            </button>
+              {hasTiming && (
+                <button
+                  type="button"
+                  className="editor-pill-btn"
+                  aria-pressed={preview && compare}
+                  onClick={() => {
+                    setCompare(true);
+                    play(!preview || !compare);
+                  }}
+                >
+                  <Columns2 />
+                  <span>리듬 비교</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="editor-pill-btn"
+                aria-pressed={preview && !compare}
+                onClick={() => {
+                  setCompare(false);
+                  play(!preview || compare);
+                }}
+              >
+                {preview && !compare ? <Pause /> : <Play />}
+                <span>미리보기</span>
+              </button>
+            </div>
           </div>
-        </div>
         </div>
 
         {demo ? (
-          compare && t.samples ? (
+          compare && hasTiming ? (
             <Comparison doc={demo} />
           ) : (
             <Demo doc={demo} guides={true} showPen={true} />
@@ -478,16 +443,20 @@ export function Editor({
               const m = e.currentTarget.getScreenCTM()?.inverse();
               if (!m) return;
               const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m);
-              const q = pts.slice();
-              q[handle.current] = [
-                Math.max(0, Math.min(500, p.x)),
-                Math.max(0, Math.min(400, p.y)),
-              ];
-              setDrag(q);
+              setDrag({
+                index: handle.current,
+                target: [
+                  Math.max(0, Math.min(500, p.x)),
+                  Math.max(0, Math.min(400, p.y)),
+                ],
+              });
             }}
             onPointerUp={() => {
               handle.current = -1;
-              if (drag) route("곡선 조정", curve(drag));
+              if (edit) {
+                apply("곡선 조정", dragStroke(t, s, edit));
+                point(edit.map(u));
+              } else setDrag(null);
             }}
             onPointerCancel={() => {
               handle.current = -1;
@@ -519,7 +488,7 @@ export function Editor({
             {t.paths.map((d, i) => (
               <path
                 key={i}
-                d={i === s && drag ? curve(drag) : d}
+                d={i === s && edit ? edit.path : d}
                 fill="none"
                 stroke={s === i ? "#5844d6" : "#aaa8be"}
                 strokeWidth={s === i ? 2.4 : 4}
@@ -646,9 +615,10 @@ export function Editor({
                 type="button"
                 className="editor-action"
                 disabled={multiSubpath}
-                onClick={() =>
-                  route("방향 반전", reverseExactPath(line), true)
-                }
+                onClick={() => {
+                  apply("방향 반전", reverseStroke(t, s));
+                  point(1 - u);
+                }}
               >
                 <ArrowLeftRight />
                 방향 반전
@@ -659,7 +629,7 @@ export function Editor({
                 disabled={
                   multiSubpath || t.paths.length >= 128 || path.length < 3
                 }
-                onClick={() => restructure("split")}
+                onClick={split}
               >
                 <Scissors />
                 여기서 분리
@@ -667,8 +637,13 @@ export function Editor({
               <button
                 type="button"
                 className="editor-action"
-                disabled={last || multiSubpath}
-                onClick={() => restructure("merge")}
+                disabled={!link || multiSubpath}
+                onClick={() => {
+                  if (link && link.gap > 4) {
+                    play(false);
+                    setConfirmLink(true);
+                  } else merge();
+                }}
               >
                 <Combine />
                 다음 획 합치기
@@ -680,8 +655,7 @@ export function Editor({
                 disabled={t.paths.length === 1}
                 onConfirm={() => restructure("delete")}
               >
-                <Trash2 />
-                획 삭제
+                <Trash2 />획 삭제
               </HoldDangerButton>
             </div>
           </section>
@@ -805,7 +779,7 @@ export function Editor({
               <h3>속도 · 움직임</h3>
             </div>
 
-            {t.samples && (
+            {hasTiming && (
               <label className="editor-switch-row">
                 <span>내 필기 리듬 사용</span>
                 <Switch
@@ -967,6 +941,53 @@ export function Editor({
           </button>
         </div>
       </aside>
+      {link && (
+        <Dialog open={confirmLink} onOpenChange={setConfirmLink}>
+          <DialogContent className="join-preview">
+            <DialogTitle>획 연결 미리보기</DialogTitle>
+            <DialogDescription>
+              두 획을 합치면 보라색 선이 추가됩니다. 단계만 묶으면 펜을 떼는
+              동작이 유지됩니다.
+            </DialogDescription>
+            <svg
+              viewBox="0 0 500 400"
+              role="img"
+              aria-label="두 획 사이의 연결선"
+              fill="none"
+              strokeWidth={style.width}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {t.paths.map((d, i) => (
+                <path
+                  key={i}
+                  d={d}
+                  stroke={i === s || i === s + 1 ? style.ink : "#e2e2ec"}
+                />
+              ))}
+              <path d={link.bridge} stroke="var(--active)" />
+            </svg>
+            <div className="join-choices">
+              <button type="button" onClick={() => setConfirmLink(false)}>
+                취소
+              </button>
+              <button
+                type="button"
+                disabled={t.joinAfter.includes(s)}
+                onClick={() => {
+                  apply("단계 묶기", { joinAfter: [...t.joinAfter, s] });
+                  setConfirmLink(false);
+                }}
+              >
+                {t.joinAfter.includes(s) ? "이미 같은 단계" : "단계만 묶기"}
+              </button>
+              <button type="button" onClick={merge}>
+                선으로 연결
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
