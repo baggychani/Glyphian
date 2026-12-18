@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 2 · 눈으로 맞춘 배열</title>
+<desc>마주 보는 세로획 사이는 그대로 두고, 열린 공간을 향한 획 끝은 더 가까이 붙였다.</desc>
+<path d="M28 99H94V63H109V147H94V111H28ZM147 63H162V99H228V111H162V147H147ZM252 68H340V80H303V149H289V80H252ZM364 130H401V61H415V130H452V142H364Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 68H464M16 142H464"/><path d="M35 68V142M109 68V142M147 68V142M221 68V142M259 68V142M333 68V142M371 68V142M445 68V142"/>
+</g>
+</svg>

@@ -415,10 +415,14 @@ function compose(
             verification: "draft",
             reference: { title: "Glyphian", scope: "authored SVG" },
           }
-        : l.evidence === "auto"
+        : l.evidence === "catalog" || l.evidence === "auto"
           ? {
-              verification: "inferred-order",
-              reference: { title: font.name, scope: "shape only" },
+              verification:
+                l.evidence === "catalog" ? "unlisted-order" : "inferred-order",
+              reference: {
+                title: l.staticPaths ? "Glyphian SVG" : font.name,
+                scope: "shape only",
+              },
             }
           : {
               verification:

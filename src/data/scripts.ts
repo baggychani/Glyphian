@@ -1,4 +1,5 @@
-import { latinPaths } from "./latin";
+import { devanagari } from "./devanagari";
+import { buildHangulLetters, charSvgId, extractSvgPaths } from "./hangul";
 import { ordered, first } from "./sinhala";
 import type { Script, Letter, GlyphDocument } from "../engine/model";
 import { face, fonts, type Face, outline } from "../engine/fonts";
@@ -21,6 +22,19 @@ export function generic(char: string, group = 0): Letter {
     previewBox: "0 0 500 400",
   };
 }
+const drawings = import.meta.glob<string>("./devanagari/*.svg", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+const hangulDrawings = import.meta.glob<string>("./hangul/*.svg", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+function staticPaths(char: string) {
+  return extractSvgPaths(drawings[`./devanagari/${charSvgId(char)}.svg`]);
+}
 const builtins: Script[] = [
   {
     id: "Sinhala",
@@ -33,16 +47,29 @@ const builtins: Script[] = [
     letters: ordered.map((l) => ({ ...l, wide: "ඐඎ".includes(l.char) })),
   },
   {
-    id: "Latin",
-    label: "라틴 문자",
-    lang: "en",
-    fontId: "noto-roman",
-    tabs: ["대문자", "소문자"],
+    id: "Devanagari",
+    label: "데바나가리 문자",
+    lang: "hi",
+    fontId: "noto-deva",
+    tabs: ["모음", "자음"],
+    columns: [4, 5],
+    first: "अ",
+    letters: devanagari.map((l) => ({
+      ...generic(l.char),
+      ...l,
+      evidence: "catalog",
+      staticPaths: staticPaths(l.char),
+    })),
+  },
+  {
+    id: "Hangul",
+    label: "한글",
+    lang: "ko",
+    fontId: "pretendard-kr",
+    tabs: ["자음", "모음"],
     columns: [5, 5],
-    first: "A",
-    letters: [..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"].map(
-      (c, i) => ({ ...generic(c, +(i >= 26)), ...latinPaths(c) }),
-    ),
+    first: "ㄱ",
+    letters: buildHangulLetters(hangulDrawings),
   },
 ];
 export const primary = builtins[0];
@@ -96,7 +123,8 @@ export async function setup() {
       } catch {
         console.warn("글꼴을 읽을 수 없습니다.");
       }
-  for (const a of saved) if (a.doc) scripts = addPack(scripts, a.doc);
+  for (const a of saved)
+    if (a.doc && a.doc.script !== "Latin") scripts = addPack(scripts, a.doc);
   return { faces, scripts };
 }
 export async function register(

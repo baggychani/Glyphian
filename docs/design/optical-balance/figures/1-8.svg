@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 8 · 모양마다 다르게 확장한 결과</title>
+<desc>네모를 기준으로 둥근 면, 꼭짓점, 가느다란 획 끝을 서로 다른 만큼 칸 밖으로 내밀었다.</desc>
+<rect x="66" y="15.5" width="12" height="85"/><rect x="29.5" y="52.5" width="85" height="11"/><g fill="none" stroke="#202227" stroke-width="12">
+<rect x="153" y="27" width="62" height="62"/><circle cx="296" cy="58" r="34"/>
+</g><g fill="none" stroke="#202227" stroke-width="11">
+<path d="M408 21.78l36.22 36.22 -36.22 36.22 -36.22 -36.22Z"/>
+</g><rect x="30" y="115" width="12" height="74"/><rect x="102" y="115" width="12" height="74"/><rect x="30" y="146.5" width="84" height="11"/><path d="M184 105L230 194H138ZM184 130L156 183H212Z"/><rect x="253" y="115" width="86" height="11"/><rect x="290" y="115" width="12" height="81"/><path d="M366 115H445V189H366v-11H433v-52H366Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<rect x="35" y="21" width="74" height="74"/><rect x="35" y="115" width="74" height="74"/>
+<rect x="147" y="21" width="74" height="74"/><rect x="147" y="115" width="74" height="74"/>
+<rect x="259" y="21" width="74" height="74"/><rect x="259" y="115" width="74" height="74"/>
+<rect x="371" y="21" width="74" height="74"/><rect x="371" y="115" width="74" height="74"/>
+</g>
+</svg>

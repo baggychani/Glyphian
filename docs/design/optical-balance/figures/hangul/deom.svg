@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>덤 · 덤꼴사다리</title>
+<desc>명조체의 덤 위에 덤꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(15 19) scale(0.7667 1.05)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(90 10)" d="M-11 0Q-3 -1 6 4L5 12V42Q4 54 -1 56Q-4 48 -4 44V10Q-4 5 -11 2Z"/>
+<path transform="translate(54 33)" d="M0 2Q9 5 34 0V5L9 9Q7 9 0 4Z"/>
+<path transform="translate(32 70)" fill-rule="evenodd" d="M0 2L11 5L49 3L54 0L64 5L61 10L58 31Q57 37 53 38L50 34L15 35L12 38L8 35L5 11Z M14 9L16 30L50 29L52 7Z"/>
+</g>
+<polygon class="outline" points="15,22 95,10 95,108 43,108 15,61" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>

@@ -215,7 +215,7 @@ export function WritingBoard({
               strokeWidth={s.weight}
             >
               {ghost &&
-                letter.paths.map((d, i) => (
+                (letter.staticPaths ?? letter.paths).map((d, i) => (
                   <path key={i} stroke="#e5e6ee" d={d} />
                 ))}
               {paths.map((d, i) => (

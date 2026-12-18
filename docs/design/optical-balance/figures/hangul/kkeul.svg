@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>끓 · 네모꼴</title>
+<desc>명조체의 끓 위에 네모꼴 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path d="M23 12L32 14L52 12L56 10L64 14L60 22Q55 34 45 41L43 40Q49 29 51 17L31 20Z M65 13L70 14L88 12L92 10L100 14L96 22Q91 34 81 41L79 40Q85 29 87 17L70 20Z"/>
+<path transform="translate(16 40) scale(0.9362 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path d="M18 59L25 61L44 59L48 57L56 61L53 77L48 81L44 79L30 80L30 96Q41 95 56 92L56 96L25 104L20 100L21 82L17 74L27 76L44 74L45 64L25 67Z M69 55Q89 54 91 61Q91 67 85 65L70 58Z M58 69L68 70L92 68L97 66Q108 70 103 73L66 76Z"/>
+<ellipse cx="81" cy="94" rx="15" ry="13" fill="none" stroke="#202227" stroke-width="7"/>
+</g>
+<polygon class="outline" points="16,10 104,10 104,110 16,110" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>

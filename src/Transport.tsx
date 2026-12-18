@@ -2,6 +2,7 @@ import { Pause, Play, Repeat2, RotateCcw } from "lucide-react";
 import {
   useEffect,
   useLayoutEffect,
+  useImperativeHandle,
   useRef,
   useState,
   useMemo,
@@ -12,7 +13,7 @@ import { SpeedControl } from "./SpeedControl";
 import { clock } from "./engine/score";
 import { windowFor } from "./engine/motion";
 import { Preview, Stage } from "./Stage";
-import type { Letter } from "./engine/model";
+import type { Letter, LetterVariant } from "./engine/model";
 import { teachingSteps, type Selection, type Style } from "./engine/selection";
 
 type Props = {
@@ -20,11 +21,14 @@ type Props = {
   style: Style;
   zoom: number;
   hidden: number[];
-  next: (n: number) => void;
+  playback: React.Ref<() => void>;
   update: (v: Partial<Style>) => void;
   reveal: () => void;
   selection: Selection;
   select: (part: Selection) => void;
+  variants?: LetterVariant[];
+  variantId?: string;
+  onVariant?: (id: string) => void;
 };
 const Steps = memo(function Steps({
   letter,
@@ -70,7 +74,7 @@ const Steps = memo(function Steps({
   );
 });
 export function Transport(props: Props) {
-  const { letter, style: s, next, update, reveal, selection, select } = props;
+  const { letter, style: s, update, reveal, selection, select } = props;
   const ready = !!letter.paths.length;
   const [penMs, setPen] = useState<number>();
   const [progress, seek] = useState(1);
@@ -177,29 +181,7 @@ export function Transport(props: Props) {
       move(value);
     } else move(Math.min(end, Math.max(start, value)));
   }
-  useEffect(() => {
-    function key(e: KeyboardEvent) {
-      if (
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.repeat ||
-        !(e.target instanceof HTMLElement) ||
-        e.target.closest("input,select,textarea,[role=dialog],[role=switch]")
-      )
-        return;
-      if (e.code === "Space" && e.target === document.body) {
-        e.preventDefault();
-        toggle();
-      }
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        next(e.key === "ArrowLeft" ? -1 : 1);
-      }
-    }
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  });
+  useImperativeHandle(props.playback, () => toggle);
   const current =
     progress >= end
       ? -1
@@ -232,6 +214,7 @@ export function Transport(props: Props) {
           <div className="transport">
             <button
               className="play"
+              aria-keyshortcuts="Space"
               aria-label={playing ? "일시정지" : "재생"}
               title="재생 / 일시정지"
               onClick={toggle}

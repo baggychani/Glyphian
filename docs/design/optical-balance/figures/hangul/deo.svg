@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>더 · 더꼴사다리</title>
+<desc>명조체의 더 위에 더꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(16 27) scale(0.7667 1.375)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(93 11)" d="M-11 0Q-3 -1 6 4L5 12V83Q4 95 -1 97Q-4 89 -4 85V10Q-4 5 -11 2Z"/>
+<path transform="translate(56 51)" d="M0 2Q9 5 34 0V5L9 9Q7 9 0 4Z"/>
+</g>
+<polygon class="outline" points="16,30 98,12 98,108 16,82" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>

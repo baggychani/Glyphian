@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 43 480 128" role="img" fill="#202227">
+<title>그림 3 · 보정한 배열의 기준선</title>
+<desc>그림 2에 기준선을 겹쳤다. 가는 획 끝은 선 밖까지 나간다. 간격을 잴 때는 안쪽 기준선으로 돌아온다.</desc>
+<g fill="none" stroke="#202227" stroke-width="1.2">
+<rect x="35" y="68" width="410" height="74"/><path d="M109 68v74M147 68v74M221 68v74M259 68v74M333 68v74M371 68v74"/>
+</g><path d="M28 99H94V63H109V147H94V111H28ZM147 63H162V99H228V111H162V147H147ZM252 68H340V80H303V149H289V80H252ZM364 130H401V61H415V130H452V142H364Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 68H464M16 142H464"/><g stroke-dasharray="none">
+<path d="M109 155h38m0 -5v10m-38 -10v10"/><path d="M221 155h38m0 -5v10m-38 -10v10"/><path d="M333 155h38m0 -5v10m-38 -10v10"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 720 166" fill="#202227" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="20" text-anchor="middle">
+<title>하늘의 점, 땅의 가로선, 사람의 세로선</title>
+<defs>
+<pattern id="sky" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 2H5" stroke="#909caf" stroke-width="1.5"/></pattern>
+<pattern id="soil" width="4" height="4" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 2H4" stroke="#909caf" stroke-width="1.5"/></pattern>
+<pattern id="person" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M2 0V4" stroke="#909caf" stroke-width="1.5"/></pattern>
+</defs>
+<circle cx="120" cy="62" r="54" fill="url(#sky)"/><circle cx="120" cy="62" r="11"/>
+<path d="M275 66H445V116H275Z" fill="url(#soil)"/><path d="M307 48H413V60H307Z"/>
+<g fill="url(#person)"><circle cx="600" cy="27" r="20"/><path d="M565 117V73Q565 45 600 45T635 73V117Z"/></g><path d="M594 14H606V113H594Z"/>
+<text x="120" y="149">하늘 · 점</text><text x="360" y="149">땅 · 가로선</text><text x="600" y="149">사람 · 세로선</text>
+</svg>

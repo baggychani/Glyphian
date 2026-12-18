@@ -159,9 +159,13 @@ export function VersionSwitch({
 }
 export function Files({
   download,
+  animated,
+  svg,
   upload,
 }: {
   download: (html?: boolean) => void;
+  animated: boolean;
+  svg?: () => void;
   upload: (f: File) => void;
 }) {
   const { open, toggle, ref } = useMenu();
@@ -190,24 +194,39 @@ export function Files({
       />
       {open && (
         <div className="small-menu file-menu">
-          <button
-            onClick={() => {
-              toggle(false);
-              download(true);
-            }}
-          >
-            <FileDown />
-            HTML 재생 파일
-          </button>
-          <button
-            onClick={() => {
-              toggle(false);
-              download();
-            }}
-          >
-            <FileDown />
-            JSON 내보내기
-          </button>
+          {svg && (
+            <button
+              onClick={() => {
+                toggle(false);
+                svg();
+              }}
+            >
+              <FileDown />
+              SVG 내보내기
+            </button>
+          )}
+          {animated && (
+            <>
+              <button
+                onClick={() => {
+                  toggle(false);
+                  download(true);
+                }}
+              >
+                <FileDown />
+                HTML 재생 파일
+              </button>
+              <button
+                onClick={() => {
+                  toggle(false);
+                  download();
+                }}
+              >
+                <FileDown />
+                JSON 내보내기
+              </button>
+            </>
+          )}
           <button
             onClick={() => {
               toggle(false);

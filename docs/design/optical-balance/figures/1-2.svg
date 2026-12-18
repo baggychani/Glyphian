@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 2 · 위아래가 같은 도형</title>
+<desc>같은 크기를 위아래로 쌓았다. 위쪽이 더 커 보인다면 윗부분을 조금 줄여 본다.</desc>
+<g fill="none" stroke="#202227" stroke-width="6">
+<rect x="52" y="29" width="76" height="152"/><path d="M52 105H128"/><circle cx="228" cy="67" r="38"/><circle cx="228" cy="143" r="38"/><path d="M315 62l32 -37q33 18 66 0l32 37q-65 43 -130 0Z"/>
+<path d="M315 139l32 -37q33 18 66 0l32 37q-65 43 -130 0Z"/>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M24 105H456M90 15V195M228 15V195M380 10V200"/>
+</g>
+</svg>

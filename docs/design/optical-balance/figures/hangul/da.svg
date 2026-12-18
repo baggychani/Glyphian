@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>다 · 다꼴사다리</title>
+<desc>명조체의 다 위에 다꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(18 29) scale(0.8 1.35)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(80 11)" d="M-11 0Q-3 -1 6 4L5 12V85Q4 97 -1 99Q-4 91 -4 87V10Q-4 5 -11 2Z"/>
+<path transform="translate(82 52)" d="M0 5Q8 5 14 0Q24 2 24 6Q24 8 19 8H0Z"/>
+</g>
+<polygon class="outline" points="18,31 82,10 106,57 82,110 18,83" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>

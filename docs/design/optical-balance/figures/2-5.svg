@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 178" role="img" fill="#202227">
+<title>그림 5 · 보정한 기준선끼리 측정</title>
+<desc>도형 끝이 눈금 안으로 들어왔다. 세모와 원을 더 가깝게 옮겨 검은 공간의 차이를 줄였다.</desc>
+<g transform="translate(36 0)">
+<rect x="18" y="52" width="383" height="76"/><g fill="#fff" stroke="#202227" stroke-width="1.5">
+<rect x="18" y="52" width="71" height="76"/><rect x="118" y="52" width="71" height="76"/><path d="M245 46L283 134h-76Z"/><path d="M274 46h76l-38 88Z"/><circle cx="401" cy="90" r="39"/>
+</g><g fill="none" stroke="#202227" stroke-width="1.35">
+<path d="M89 145h29m0 -5v10m-29 -10v10"/>
+<path d="M189 145h29m0 -5v10m-29 -10v10"/>
+<path d="M264 145h29m0 -5v10m-29 -10v10"/>
+<path d="M361 145h29m0 -5v10m-29 -10v10"/>
+</g>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g transform="translate(36 0)">
+<path d="M89 40V142m29 0V40"/>
+<path d="M189 40V142m29 0V40"/>
+<path d="M264 40V142m29 0V40"/>
+<path d="M361 40V142m29 0V40"/>
+</g>
+</g>
+</svg>

@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { ordered, letters, searchLetters, first } from "../src/data/sinhala.ts";
+import { buildHangulLetters } from "../src/data/hangul.ts";
+import { parseSvgPath } from "../src/engine/bezier.ts";
 import { phase, adjacent, windowFor } from "../src/engine/motion.ts";
 import {
   defaults,
@@ -110,4 +114,67 @@ test("first eight vowels have motion, a source and a complete sequence", () => {
     );
     assert.ok(teachingSteps(letter.phaseEnds, letter.joinAfter).length >= 2);
   }
+});
+test("Hangul 40 jamo and ㅈ·ㅊ·ㅉ variants have valid SVG stroke order and steps", () => {
+  const dir = path.resolve("src/data/hangul");
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".svg"));
+  assert.equal(files.length, 43);
+  const svgMap = Object.fromEntries(
+    files.map((f) => [`./hangul/${f}`, fs.readFileSync(path.join(dir, f), "utf8")]),
+  );
+  const hangul = buildHangulLetters(svgMap);
+  assert.equal(hangul.length, 40);
+  assert.equal(hangul.filter((l) => l.group === 0).length, 19);
+  assert.equal(hangul.filter((l) => l.group === 1).length, 21);
+  assert.equal(new Set(hangul.map((l) => l.code)).size, 40);
+
+  for (const l of hangul) {
+    assert.ok(l.paths.length > 0, l.char);
+    const sets = l.variants ?? [
+      { id: "default", label: "기본", paths: l.paths, phaseEnds: l.phaseEnds, joinAfter: l.joinAfter },
+    ];
+    for (const v of sets) {
+      assert.equal(v.paths.length, v.phaseEnds.length, `${l.char}:${v.id}`);
+      const lengths = v.paths.map((d, i) => {
+        const segs = parseSvgPath(d, i);
+        const len = segs.reduce((s, p) => s + p.length, 0);
+        assert.ok(len > 10, `${l.char}:${v.id} stroke ${i}`);
+        return len;
+      });
+      const steps = teachingSteps(v.phaseEnds, v.joinAfter);
+      assert.equal(steps.length, v.paths.length, `${l.char}:${v.id}`);
+      let cursor = 0;
+      for (const st of steps) {
+        const { start, end } = windowFor(lengths, st);
+        assert.equal(start, cursor);
+        assert.ok(end > start);
+        cursor = end;
+      }
+      assert.equal(cursor, 1);
+    }
+  }
+
+  // Variant stroke counts: ㅈ(2/3), ㅊ(3/4), ㅉ(4/6)
+  const byChar = Object.fromEntries(hangul.map((l) => [l.char, l]));
+  assert.deepEqual(
+    byChar["ㅈ"].variants?.map((v) => v.paths.length),
+    [2, 3],
+  );
+  assert.deepEqual(
+    byChar["ㅊ"].variants?.map((v) => v.paths.length),
+    [3, 4],
+  );
+  assert.deepEqual(
+    byChar["ㅉ"].variants?.map((v) => v.paths.length),
+    [4, 6],
+  );
+  // ㅊ and ㅎ top stroke is horizontal; ㅌ finishes with middle horizontal
+  for (const ch of ["ㅊ", "ㅎ"]) {
+    const seg = parseSvgPath(byChar[ch].paths[0], 0)[0];
+    assert.equal(seg.p[0][1], seg.p.at(-1)[1], `${ch} top tick should be horizontal`);
+    assert.ok(seg.p.at(-1)[0] > seg.p[0][0], `${ch} top tick should go left-to-right`);
+  }
+  const tMid = parseSvgPath(byChar["ㅌ"].paths[2], 2)[0];
+  assert.equal(tMid.p[0][1], 200);
+  assert.equal(tMid.p.at(-1)[1], 200);
 });

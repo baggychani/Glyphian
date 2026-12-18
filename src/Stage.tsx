@@ -1,4 +1,4 @@
-import type { Letter } from "./engine/model";
+import type { Letter, LetterVariant } from "./engine/model";
 import { useMemo, useState, useEffect } from "react";
 import { PictureInPicture2, X } from "lucide-react";
 import { inkPath } from "./engine/ink";
@@ -15,6 +15,9 @@ type Props = {
   lengths: number[];
   penMs?: number;
   selection: Selection;
+  variants?: LetterVariant[];
+  variantId?: string;
+  onVariant?: (id: string) => void;
 };
 function piece(path: string, from: number, to: number, stroke: string) {
   if (to <= from) return null;
@@ -76,6 +79,9 @@ export function Stage({
   lengths,
   penMs,
   selection,
+  variants,
+  variantId,
+  onVariant,
 }: Props) {
   const { start, end } = windowFor(lengths, selection);
   const geometry = useMemo(
@@ -191,6 +197,10 @@ export function Stage({
             strokeLinecap="round"
             strokeLinejoin="round"
           >
+            {!letter.paths.length &&
+              letter.staticPaths?.map((d, i) => (
+                <path key={i} d={d} stroke={s.ink} />
+              ))}
             {s.ghost &&
               letter.paths.map((d, i) =>
                 hidden.includes(i) ? null : (
@@ -212,6 +222,20 @@ export function Stage({
           {pen()}
         </g>
       </svg>
+      {variants && variants.length > 1 && onVariant && (
+        <div className="variant-switch" role="group" aria-label="자형 타입">
+          {variants.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={v.id === variantId}
+              onClick={() => onVariant(v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
       {hasRaw &&
         (pipOpen ? (
           <div className="raw-pip" role="region" aria-label="내 필기 원본">

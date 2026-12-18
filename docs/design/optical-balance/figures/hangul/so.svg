@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>소 · 세모꼴</title>
+<desc>명조체의 소 위에 세모꼴 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(60 16)" d="M-6 0Q5 2 8 7L4 13C7 18 14 21 23 25Q34 30 34 39Q33 45 27 41Q12 31 2 17Q-11 37 -34 44L-35 42C-19 32 -8 20 -4 8Z"/>
+<path transform="translate(60 65)" d="M-12 0Q-8 -2 5 4L4 30H-5L-6 9Q-6 5 -12 2Z"/>
+<path transform="translate(10 88) scale(1.0638 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+</g>
+<polygon class="outline" points="60,16 110,100 10,100" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>

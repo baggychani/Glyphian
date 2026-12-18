@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" role="img" fill="#202227">
+<title>그림 7 · 서로 다른 간격</title>
+<desc>가까운 막대와 원이 한 쌍으로 묶인다. 양 끝에는 홀로 떨어진 원과 막대가 남는다.</desc>
+<g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="55" cy="89" r="16.5"/>
+</g><rect x="113" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="161" cy="89" r="16.5"/>
+</g><rect x="219" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="267" cy="89" r="16.5"/>
+</g><rect x="325" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="373" cy="89" r="16.5"/>
+</g><rect x="432" y="54" width="16" height="70"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g stroke-dasharray="none">
+<path d="M78 140h35m0 -5v10m-35 -10v10"/><path d="M129 140h9m0 -5v10m-9 -10v10"/><path d="M184 140h35m0 -5v10m-35 -10v10"/><path d="M235 140h9m0 -5v10m-9 -10v10"/><path d="M290 140h35m0 -5v10m-35 -10v10"/><path d="M341 140h9m0 -5v10m-9 -10v10"/><path d="M396 140h36m0 -5v10m-36 -10v10"/>
+</g>
+</g>
+</svg>

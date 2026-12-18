@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" role="img" fill="#202227">
+<title>그림 5 · 같은 틀에 맞춘 크기</title>
+<desc>네 도형의 가로와 세로 범위가 같다. 네모와 비교해 나머지 도형이 얼마나 커 보이는지 살핀다.</desc>
+<rect x="30" y="47" width="84" height="84"/><path d="M184 47L226 131h-84Z"/><circle cx="296" cy="89" r="42"/><path d="M408 47l42 42 -42 42 -42 -42Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 47H464M16 131H464"/><rect x="30" y="47" width="84" height="84"/>
+<rect x="142" y="47" width="84" height="84"/>
+<rect x="254" y="47" width="84" height="84"/>
+<rect x="366" y="47" width="84" height="84"/>
+</g>
+</svg>

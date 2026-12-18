@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 4 · 사선을 재는 방향</title>
+<desc>왼쪽은 사선의 밑변을 세로획 너비에 맞췄다. 오른쪽은 사선에 직각인 두께를 맞추고 가로획을 줄였다.</desc>
+<rect x="37" y="32" width="28" height="140"/><rect x="83" y="32" width="140" height="28"/><path d="M83 172l106 -106h28l-106 106Z"/><rect x="265" y="32" width="28" height="140"/><rect x="311" y="32" width="140" height="23"/><path d="M311 172l106 -106h40l-106 106Z"/><g fill="none" stroke="#202227" stroke-width="1.7">
+<path d="M37 181h28m0 -5v10m-28 -10v10"/><path d="M83 181h28m0 -5v10m-28 -10v10"/><path d="M265 181h28m0 -5v10m-28 -10v10"/><path d="M306 177l20 20M302 181l9 -9M322 201l29 -29"/>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M83 172l106 -106M111 172l106 -106M311 172l106 -106M351 172l106 -106"/><g stroke-dasharray="none" stroke-width="3">
+<path d="M129 126l14 14M357 126l20 20M37 109h28M265 109h28"/>
+</g>
+</g>
+</svg>

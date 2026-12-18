@@ -234,6 +234,28 @@ export function loadFile(text: string, chars: string[]) {
   }
   return asTake(d);
 }
+export function downloadSvg(doc: GlyphDocument, paths: string[]) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", doc.viewBox.join(" "));
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", doc.style.ink);
+  svg.setAttribute("stroke-width", String(doc.style.width));
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  const title = document.createElementNS(svg.namespaceURI, "title");
+  title.textContent = doc.character;
+  svg.append(title);
+  for (const d of paths) {
+    const path = document.createElementNS(svg.namespaceURI, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  const data = new XMLSerializer().serializeToString(svg);
+  saveBlob(
+    new Blob([data], { type: "image/svg+xml" }),
+    "Glyphian-" + doc.unicode + ".svg",
+  );
+}
 export async function download(doc: GlyphDocument, html: boolean) {
   const json = JSON.stringify(doc);
   let data = json;
@@ -249,12 +271,16 @@ export async function download(doc: GlyphDocument, html: boolean) {
       json.replaceAll("<", "\\u003c") +
       ');const b=document.querySelector("button");b.onclick=()=>{if(p.playing)p.pause();else p.play();b.textContent=p.playing?"일시정지":"재생"};p.canvas.onended=()=>b.textContent="재생";p.canvas.addEventListener("ended",()=>b.textContent="재생");</script></html>';
   }
-  const url = URL.createObjectURL(
+  saveBlob(
     new Blob([data], { type: html ? "text/html" : "application/json" }),
+    "Glyphian-" + doc.unicode + (html ? ".html" : ".json"),
   );
+}
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "Glyphian-" + doc.unicode + (html ? ".html" : ".json");
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

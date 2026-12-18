@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>2장 한글 글자표현의 기본편 · Glyphian</title>
+<style>
+:root{--ink:#202227;--sub:#50555f;--line:#d9d9d6;--blue:#164fc2;--paper:#f8f8f5;scroll-padding-top:82px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.78 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.027em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,figure{margin:0}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button{border:0;background:none;font:inherit;letter-spacing:inherit;padding:0}
+:focus-visible{outline:3px solid #4892ff;outline-offset:3px}
+.wrap,.bar{width:min(1140px,91%);margin:auto}
+.tools{position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,.brand,.actions,button,.intro,h2{display:flex;align-items:center}
+.bar{justify-content:space-between;height:62px}
+.brand{gap:12px;font-weight:800;font-size:17px;letter-spacing:-.04em}
+.brand span{border-left:1px solid #b9babd;padding-left:12px;font-size:13px;color:var(--sub);font-weight:600}
+.actions{gap:22px}
+button{gap:7px;font-size:14px;font-weight:600;min-height:36px}
+button:hover,.brand:hover,nav a:hover{color:var(--blue)}
+#guides i{width:30px;height:17px;padding:3px;background:#777c85;border-radius:12px}
+#guides i:after{content:"";display:block;background:white;width:11px;height:11px;border-radius:50%}
+#guides[aria-pressed=true] i{background:var(--blue)}
+#guides[aria-pressed=true] i:after{margin-left:auto}
+.show .guides{display:inline}
+.intro{justify-content:space-between;gap:5%;padding:48px 0 44px;border-bottom:2px solid}
+.intro .marks{width:34%;flex-shrink:0}
+.kicker,small,h2 span{color:var(--blue);font:700 13px/1.4 Consolas,monospace;letter-spacing:.03em}
+.kicker{font-family:inherit;letter-spacing:.055em}
+h1{font-size:clamp(40px,4.5vw,62px);line-height:1.22;letter-spacing:-.071em;margin:10px 0 14px}
+header p{color:var(--sub);max-width:630px;font-size:17px}
+.body{display:grid;grid-template-columns:230px 1fr;gap:5%;padding-top:36px}
+nav{align-self:start;position:sticky;top:98px;max-height:calc(100vh - 120px);overflow:auto;font-size:14px}
+nav b,nav a{display:block}
+nav b{margin-bottom:10px}
+nav b:not(:first-child){margin-top:26px}
+nav a{color:var(--sub);padding:5px 0 5px 14px;border-left:2px solid var(--line)}
+nav [aria-current]{color:var(--blue);border-color:currentColor;font-weight:700}
+section+section{margin-top:28px}
+#parts,#topic-1-1{margin-top:36px}
+#syllables,#topic-2-1{margin-top:42px;padding-top:32px;border-top:1px solid #c7c9cc}
+#positions,#vowel-position{margin-top:20px}
+.transcript a{color:inherit;text-decoration:underline;text-decoration-color:#9aa9bd;text-underline-offset:4px;white-space:nowrap}
+.transcript a:hover,.transcript a:focus-visible{color:var(--blue)}
+.figures figure:target .plate{outline:2px solid var(--blue);outline-offset:2px}
+.figures figcaption{grid-template-columns:1fr auto 1fr;align-items:center}
+.figures figcaption div{grid-column:2;font-size:16px}
+.figures figcaption button{justify-self:end}
+h2{font-size:28px;letter-spacing:-.05em;line-height:1.4;gap:14px;margin-bottom:28px}
+h2 span{font-size:25px;letter-spacing:-.04em}
+h3{font-size:21px;letter-spacing:-.04em;line-height:1.45;margin-bottom:8px}
+section>p{max-width:52em}
+.figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;margin:21px 0 18px}
+.plate{background:white;border:1px solid #dedfe0;display:grid;place-items:center;padding:10px}
+.plate svg{display:block;width:100%}
+figure:nth-child(3){grid-column:1/-1}
+figure:nth-child(3) .plate svg{max-width:580px}
+figcaption{display:grid;grid-template-columns:1fr auto;align-items:baseline;margin-top:7px;line-height:1.5;column-gap:6px}
+figcaption div{font-size:15px;font-weight:700}
+small{font-family:inherit;margin-right:6px;letter-spacing:0;white-space:nowrap}
+figcaption p{grid-column:1/-1;color:var(--sub);font-size:14px;line-height:1.7}
+figcaption button{font:600 12px Arial,sans-serif;letter-spacing:.01em;gap:4px;min-height:32px;color:var(--sub);padding:0 4px}
+aside{padding:2px 0 2px 16px;border-left:3px solid var(--blue);font-size:15px}
+footer{border-top:1px solid var(--ink);margin:54px 0 0;padding:22px 0 44px;font-size:14px;color:var(--sub)}
+@media(max-width:1000px){
+.body{display:block}
+nav{display:none}
+.wrap,.bar{width:min(90%,850px)}
+.intro .marks{width:30%}
+}
+@media(max-width:700px){
+.bar{height:54px}
+.brand{font-size:16px;gap:6px}
+.brand span{display:none}
+.actions{gap:15px}
+.actions button{font-size:13px;gap:5px}
+.intro{display:block;padding:26px 0 24px;position:relative}
+.intro .marks{position:absolute;top:17px;right:0;width:98px}
+header p{font-size:15px}
+h1{font-size:clamp(29px,8vw,42px);margin-top:20px}
+h2{font-size:23px;gap:10px;margin-bottom:20px}
+h2 span{font-size:21px}
+h3{font-size:19px}
+.body{padding-top:24px}
+.figures{grid-template-columns:1fr;gap:17px}
+.plate{padding:5px}
+section+section{margin-top:22px}
+#syllables,#topic-2-1{margin-top:30px;padding-top:24px}
+section>p,aside{font-size:15px}
+footer{margin-top:30px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+body{background:white;font-size:10.5pt;line-height:1.6;print-color-adjust:exact}
+.wrap{width:100%}
+.tools,nav,button{display:none}
+.intro{padding:0 0 13px;display:flex}
+.intro .marks{position:static;width:24%}
+h1{font-size:28pt;margin:3px 0 6px}
+header p,aside{font-size:10pt}
+.body{display:block;padding-top:0}
+h2{margin:14px 0;font-size:18pt}
+h3{font-size:14pt;margin-bottom:5px}
+section+section{margin-top:16px}
+.transcript a{text-decoration:none}
+.figures figcaption div{text-align:center;font-size:10pt}
+.topics section:nth-child(2){margin-top:15px;padding-top:12px}
+.topics section:nth-child(-n+2) .plate svg{max-height:124px}
+.topics section:nth-child(-n+2) .figures{margin:9px 0}
+.topics section:nth-child(3),.topics section:nth-child(5),.topics section:nth-child(6){break-before:page;border:0;margin:0;padding:0}
+.topics section:nth-child(5) .plate svg{max-width:460px}
+.topics section:nth-child(5) .figures{grid-template-columns:1fr}
+.topics section:nth-child(5) figure{display:grid;grid-template-columns:58% 1fr;gap:18px;align-items:center}
+.topics section:nth-child(5) .plate{min-height:185px}
+.figures{grid-template-columns:1fr 1fr;gap:16px;margin:13px 0}
+.plate{padding:6px}
+figcaption{display:block;margin-top:7px}
+figcaption div{font-size:10pt}
+figcaption p{font-size:9.5pt;margin-top:3px}
+figure,aside{break-inside:avoid}
+footer{font-size:9pt;margin-top:28px;padding:14px 0 0}
+}
+button[hidden]{display:none}
+.marks,.jumps,.modes{display:flex;align-items:center}
+.marks svg{width:33.333%;height:auto}
+.jumps{gap:18px;flex-wrap:wrap;font-size:14px;color:var(--blue);font-weight:650;margin-top:14px}
+.jumps a:hover{text-decoration:underline}
+nav strong{display:block;margin:12px 0 5px;font-size:13px}
+main{min-width:0}
+#balance{border-top:2px solid;margin-top:52px;padding-top:32px}
+.chapter{margin-bottom:24px}
+.chapter h2{margin-bottom:12px}
+.topics h2{font-size:22px;margin-bottom:16px}
+.topics h2 span{font-size:18px}
+#hangul figure{margin:20px 0 10px}
+#hangul .plate svg{max-height:188px}
+#hangul .plate{padding:16px}
+.source{font-size:14px;margin-top:24px;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55;text-align:left;margin:16px 0 22px;border-top:1.5px solid var(--ink);background:white}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line)}
+thead th{background:#efefec;color:#444a54;font-size:13px}
+tbody th{font-weight:650}
+tbody td{letter-spacing:.025em}
+.modes{width:fit-content;gap:4px;margin-top:16px;padding:3px;border:1px solid var(--line);background:white;border-radius:8px}
+.modes button{padding:0 14px;border-radius:5px}
+.modes [aria-pressed=true]{color:white;background:var(--blue)}
+.sample{width:128px;padding:4px 15px}
+.sample svg{display:block;width:98px;height:98px}
+#outlines th span{display:block;font-weight:400;font-size:.91em;color:var(--sub)}
+#outlines th{min-width:115px}
+#outlines td{letter-spacing:0}
+#outlines td:nth-child(3){max-width:225px}
+#outlines .examples{min-width:140px;font:20px/1.5 "Noto Serif KR",Batang,serif}
+#outlines tr button{color:var(--blue);font:600 12px Arial,sans-serif;white-space:nowrap}
+#outlines :is(td,th):last-child{min-width:0;width:72px}
+@media screen{
+#outlines[data-view=letter] .outline,#outlines[data-view=outline] .letter{display:none}
+.modes{position:sticky;top:68px;z-index:1;box-shadow:0 2px 8px #172a4210}
+.tools{z-index:2}
+}
+@media screen and (max-width:760px){
+.jumps{font-size:13px;gap:12px}
+th,td{padding:9px 6px;font-size:13px;overflow-wrap:anywhere}
+thead th{font-size:12px}
+#hangul .plate{padding:6px}
+#consonants th:first-child{min-width:54px}
+#consonants td:nth-child(2){width:38%}
+#outlines thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#outlines tr{display:grid;grid-template-columns:30% 1fr 50px;align-items:center;padding:12px 5px;border-bottom:1px solid var(--line)}
+#outlines :is(td,th){border:none;min-width:0;width:auto;padding:2px 4px}
+#outlines .sample{grid-row:1/4;grid-column:1}
+.sample svg{width:100%;height:auto;max-height:112px}
+#outlines th{font-size:16px;grid-column:2}
+#outlines td:nth-child(3),#outlines .examples{grid-column:2/4;max-width:none;min-width:0}
+#outlines td:last-child{grid-row:1;grid-column:3;width:auto}
+#outlines .examples{font-size:18px}
+.modes button{padding:0 11px}
+}
+@media print{
+.jumps,.modes,#outlines tr :last-child:is(td,th){display:none}
+#vowels,#outlines,#balance{break-before:page;border:none;margin:0;padding:0}
+#hangul figure{margin:8px 0}
+#hangul .plate{padding:6px}
+#hangul .plate svg{max-height:112px}
+#vowels .plate svg{max-height:88px}
+#blocks{margin-top:12px;padding-top:10px}
+#hangul table{margin:10px 0 14px;font-size:10pt}
+th,td{padding:6px 9px}
+#consonants th,#consonants td{padding:4px 8px}
+#outlines .sample{padding:1px 12px;width:95px}
+.sample svg{width:68px;height:68px}
+#outlines .examples{font-size:13pt}
+.source{font-size:9pt;margin-top:12px}
+tr{break-inside:avoid}
+}
+</style>
+<style id="transcript-css">h4,h5{font-size:1.1em;margin:1.25em 0 .5em}.caption{text-align:center;font-size:.9em}td svg[aria-label]{width:100%;max-width:144px;display:block}#outlines .grouping{font-size:.85em}#outlines th{min-width:0}@media screen and (max-width:760px){#outlines .grouping{grid-column:2/4}.figures.triple{grid-template-columns:1fr}}@media print{#outlines .sample svg{height:55px}.transcript{break-inside:auto}}</style></head>
+<body id="top">
+<div class="tools">
+  <div class="bar">
+    <a href="#top" class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#164fc2" d="M1 1h10v10H1zm0 12h10v10H1zm12 10 5-11 5 11z"/><circle cx="18" cy="6" r="5.5" fill="#164fc2"/></svg>Glyphian <span>글자 디자인 노트</span></a>
+    <div class="actions">
+      <button id="guides" type="button" aria-pressed="false" title="보조선 표시 여부가 저장한 SVG와 인쇄물에도 적용됩니다"><i></i>보조선</button>
+      <button id="print" type="button"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 6V2H14V6M4 13H1V6H17V13H14M4 10H14V16H4Z"/></svg>인쇄</button>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="intro">
+    <div><header><h1>한글 글자표현의 기본편</h1></header>
+    <div class="jumps"><a href="#outlines">외곽 모양 10종 ↓</a><a href="#balance">2-2 글자 표현의 기본 ↓</a></div></div>
+    <div class="marks" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>다 · 다꼴사다리</title>
+<desc>명조체의 다 위에 다꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(18 29) scale(0.8 1.35)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(80 11)" d="M-11 0Q-3 -1 6 4L5 12V85Q4 97 -1 99Q-4 91 -4 87V10Q-4 5 -11 2Z"/>
+<path transform="translate(82 52)" d="M0 5Q8 5 14 0Q24 2 24 6Q24 8 19 8H0Z"/>
+</g>
+<polygon class="outline" points="18,31 82,10 106,57 82,110 18,83" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>수 · 수꼴마름모</title>
+<desc>명조체의 수 위에 수꼴마름모 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(60 11)" d="M-6 0Q5 2 8 7L4 13C7 18 14 21 23 25Q34 30 34 39Q33 45 27 41Q12 31 2 17Q-11 37 -34 44L-35 42C-19 32 -8 20 -4 8Z"/>
+<path transform="translate(12 55) scale(1.0213 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path transform="translate(60 63)" d="M-9 0H6L4 26Q2 40 -2 42Q-5 39 -5 33L-6 7Z"/>
+</g>
+<polygon class="outline" points="60,10 108,60 59,111 12,60" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>돔 · 여섯모꼴</title>
+<desc>명조체의 돔 위에 여섯모꼴 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(32 10) scale(0.9333 0.75)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(60 41)" d="M-12 0Q-8 -2 5 4L4 19H-5L-6 9Q-6 5 -12 2Z"/>
+<path transform="translate(12 54) scale(1.0213 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path transform="translate(28 71)" fill-rule="evenodd" d="M0 2L11 5L49 3L54 0L64 5L61 10L58 31Q57 37 53 38L50 34L15 35L12 38L8 35L5 11Z M14 9L16 30L50 29L52 7Z"/>
+</g>
+<polygon class="outline" points="32,10 88,10 108,58 87,110 33,110 12,58" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></div>
+  </div>
+  <div class="body">
+    <nav><b>2-1　한글의 글자꼴</b><a href="#opening">한글의 글자꼴</a>
+<a href="#parts">1) 쪽자의 분류</a>
+<a href="#consonants">가. 닿자</a>
+<a href="#positions">닿자의 모임자리</a>
+<a href="#vowels">나. 홀자</a>
+<a href="#vowel-position">홀자의 모임자리</a>
+<a href="#syllables">2) 날글자의 분류</a>
+<a href="#blocks">가. 모임꼴</a>
+<a href="#outlines">나. 모양</a>
+<a href="#stems">다. 줄기 수</a><b>2-2　글자 표현의 기본</b><a href="#topic-1-1">1) 도형의 크기와 균형</a>
+<a href="#topic-1-2">굵기의 착시</a>
+<a href="#topic-1-3">시각 삭제와 크기 조정</a>
+<a href="#topic-1-4">그림 7·8</a>
+<a href="#topic-2-1">2) 도형의 배열과 균형</a>
+<a href="#topic-2-2">그림 4·5</a>
+<a href="#topic-2-3">그림 6·7</a></nav>
+    <main>
+<article id="hangul">
+<section id="opening">
+<h2><span>2-1</span>한글의 글자꼴</h2>
+<p class="transcript">한글은 모아쓰기 글자이다. 즉, 닿자와 홀자가 모아져야 비로소 온전한 낱개의 글자가 이루어진다. 그래서 기본 닿홀자는 23개 뿐이지만 이들이 모아져서 한 음절을 나타내는 날글자는 2,200자에 이른다. 한글 글자 표현의 대상은 적은 수의 쪽자만이 아니고 바로 이같은 많은 수의 날글자들이므로 글자 표현에 앞서 먼저 이 글자꼴들을 잘 파악해야만 한다. 복잡하고 수 많은 글자꼴들을 쉽게 파악하기 위해서는 공통된 성격에 따라 이들을 보다 단순하게 분류해 볼 필요가 있다. 이러한 분류를 통해서 우리는 글자꼴의 특성을 파악할 순서를 찾을 수 있을 것이다.</p>
+</section>
+<section id="parts">
+<h3>1) 쪽자의 분류</h3>
+<p class="transcript">쪽자에는 닿자와 홀자가 있다. 현재 쓰이고 있는 19개의 닿자와 21개의 홀자는 단순한 기본 닿홀자들을 차례로 덧붙여서 만들어진 것이며, 이 기본 닿홀자 꼴의 기원은 훈민정음을 창제하고 그 해설을 위해 만들어진 「훈민정음 해례」에서 밝혀 주고 있다. 쪽자를 분류하는 데에는 먼저 그 기원에 따라 분류될 수 있고, 다음으로는 그 모양이나 모아 쓸 때의 모임자리에 따라 분류될 수 있다.</p>
+</section>
+<section id="consonants">
+<h4>가. 닿자</h4>
+<h5>ㄱ. 기원에 따른 분류</h5>
+<p class="transcript">「훈민정음 해례」에 의하면 닿자는 닿소리가 나오는 입 속의 모양을 본떠서 만들어졌다. 즉, 소리에 따라 닿소리를 다섯 부류로 나누고, 그 중 가장 순한 소리 다섯 가지를 정해 그 소리낼 때의 입속 모양을 단순화시켜 다섯 가지 기본 닿자를 만든 것이다. 그리고, 이 기본 닿자를 바탕으로 해서 같은 자리에서 나는 같은 부류의 소리를 적는 닿자는 모두 비슷한 꼴로 만들었는데, 그 원칙은 기본 닿자의 소리보다 소리내는 힘이 세어지는 차례대로 줄기를 하나씩 덧붙여 갔으며, 된소리는 닿자를 반복시킨 것이다. 기본 닿자 다섯 가지 중 기역은 혓뿌리 소리로서 그 소리낼 때 혓뿌리가 여린 입천정을 막고 있는 모양이며, 혀끝 소리 니은은 그 소리낼 때 혀끝이 잇몸에 닿아 있는 모양이고, 입술 소리 미음은 그 소리낼 때의 움직이는 입술 모양이며, 잇소리 시옷은 그 소리낼 때의 이빨의 모양이다. 또한, 목구멍 소리 이응은 그 소리낼 때의 목구멍의 모양인 것이다(<a href="#fig-hangul-consonants" data-original="그림 참고">그림 1</a> 참고)</p>
+<figure id="fig-hangul-consonants"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 196" fill="#202227" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="20" text-anchor="middle">
+<title>기본 닿자꼴의 기원</title>
+<g transform="translate(0 5)"><g fill="none" stroke="#676c76" stroke-width="2.1" stroke-linejoin="round">
+<path d="M31 7Q18 25 32 29Q56 31 49 44Q30 66 45 67L54 65L58 73L62 61Q87 61 101 66Q116 75 119 99L128 138M51 78Q41 82 52 92Q59 98 57 114Q56 125 73 123Q96 120 102 139"/>
+<path d="M42 32Q51 28 66 35C81 43 102 38 116 56Q126 70 125 78Q115 64 102 57Q92 54 72 55Q64 54 62 61M131 52Q129 97 137 138M140 66l13 -10q10 -6 4 9l-4 25 -14 -2zM139 93l14 2 2 15 -14 -2zM142 114l14 2 2 16 -14 -3z"/>
+<path d="M51 78L61 87Q68 94 83 87T79 68Q101 65 111 99"/>
+</g><path d="M74 72H105V102" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">혓뿌리 ㄱ</text></g>
+<g transform="translate(180 5)"><g fill="none" stroke="#676c76" stroke-width="2.1" stroke-linejoin="round">
+<path d="M31 7Q18 25 32 29Q56 31 49 44Q30 66 45 67L54 65L58 73L62 61Q87 61 101 66Q116 75 119 99L128 138M51 78Q41 82 52 92Q59 98 57 114Q56 125 73 123Q96 120 102 139"/>
+<path d="M42 32Q51 28 66 35C81 43 102 38 116 56Q126 70 125 78Q115 64 102 57Q92 54 72 55Q64 54 62 61M131 52Q129 97 137 138M140 66l13 -10q10 -6 4 9l-4 25 -14 -2zM139 93l14 2 2 15 -14 -2zM142 114l14 2 2 16 -14 -3z"/>
+<path d="M51 78L61 84L67 76Q69 57 76 64Q80 81 95 83Q109 84 112 102"/>
+</g><path d="M74 64V91H105" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">혀끝 ㄴ</text></g>
+<g transform="translate(360 5)"><g fill="none" stroke="#676c76" stroke-width="2.1" stroke-linejoin="round">
+<path d="M31 7Q18 25 32 29Q56 31 49 44Q30 66 45 67L54 65L58 73L62 61Q87 61 101 66Q116 75 119 99L128 138M51 78Q41 82 52 92Q59 98 57 114Q56 125 73 123Q96 120 102 139"/>
+<path d="M42 32Q51 28 66 35C81 43 102 38 116 56Q126 70 125 78Q115 64 102 57Q92 54 72 55Q64 54 62 61M131 52Q129 97 137 138M140 66l13 -10q10 -6 4 9l-4 25 -14 -2zM139 93l14 2 2 15 -14 -2zM142 114l14 2 2 16 -14 -3z"/>
+<path d="M51 78L61 88L67 80Q72 73 80 80Q91 87 100 88L111 102"/>
+</g><path d="M49 94L68 69L89 94" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">이 ㅅ</text></g>
+<g transform="translate(540 5)"><g fill="none" stroke="#676c76" stroke-width="2.1">
+<path d="M18 76C43 73 46 17 88 31C127 17 128 71 156 76C125 85 132 124 88 119C49 124 56 84 18 76Z"/>
+<path d="M18 76Q51 82 72 56H102Q119 79 156 76Q119 74 103 96H70Q51 73 18 76"/>
+</g><path d="M69 59H105V94H69Z" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">입술 ㅁ</text></g>
+<g transform="translate(720 5)"><g fill="none" stroke="#676c76" stroke-width="2.1">
+<path d="M18 76C43 73 46 1 88 16C127 1 128 71 156 76C125 85 132 147 88 132C49 147 56 84 18 76Z"/>
+<path d="M18 76Q41 71 69 36Q87 42 106 36Q134 70 156 76Q126 85 101 111Q87 106 73 111Q47 84 18 76M57 50Q88 44 118 50M58 96Q88 103 116 96"/>
+</g><path d="M87 53a17 22 0 1 0 .1 0Z" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">목구멍 ㅇ</text></g>
+</svg></div><figcaption><div>그림 1　기본 닿자꼴의 기원</div><button type="button" data-save="hangul-consonants" aria-label="그림 1　기본 닿자꼴의 기원 SVG 저장">↓ SVG</button></figcaption></figure>
+<p class="transcript">현재 쓰이지 않는 닿자 3자를 빼고 모든 닿자를 다섯 가지 기원의 부류로 분류하여 도표를 만들 수 있다. (<a href="#fig-hangul-consonants-table" data-original="도표 참고">그림 2</a> 참고).</p>
+<table id="fig-hangul-consonants-table" aria-labelledby="caption-consonants"><thead><tr><th scope="col">기원 / 쓰임</th><th scope="col">첫닿자, 받침 닿자</th><th scope="col">받침 닿자</th></tr></thead><tbody><tr><th scope="row">혓뿌리 소리 닿자</th><td>ㄱ ㅋ ㄲ</td><td>ㄳ</td></tr>
+<tr><th scope="row">혀끝 소리 닿자</th><td>ㄴ ㄷ ㅌ ㄹ ㄸ*</td><td>ㄶ ㄵ</td></tr>
+<tr><th scope="row">입술 소리 닿자</th><td>ㅁ ㅂ ㅍ ㅃ*</td><td>ㄺ ㄻ ㄼ ㄿ ㄾ ㅀ</td></tr>
+<tr><th scope="row">잇소리 닿자</th><td>ㅅ ㅈ ㅊ ㅆ ㅉ*</td><td>ㅄ</td></tr>
+<tr><th scope="row">목구멍 소리 닿자</th><td>ㅇ ㅎ</td><td></td></tr></tbody></table>
+<p class="transcript">*표 닿자는 받침으로 쓰이지 않음.</p>
+<p class="caption" id="caption-consonants"><strong>그림 2　기원에 따른 닿자의 분류</strong></p>
+</section>
+<section id="positions">
+<h5>ㄴ. 모임자리에 따른 분류</h5>
+<p class="transcript">한글은 온전한 닿자와 홀자를 날글자로 모아 쓸 때의 그 모임자리에 따라 닿자의 크기 비례가 상당히 다르게 되기 때문에 같은 닿자라 해도 이같은 모임자리에 의해 꼴의 차이가 생기게 된다. 기본적으로 닿자는 첫소리를 나타내기 위해 먼저 쓰이고, 경우에 따라 받침으로도 쓰인다. 그래서 같은 닿자라도 첫닿자와 받침 닿자에 따라, 또한 같은 첫닿자와 받침 닿자라도 어떠한 홀자와 어떻게 모이느냐 하는 모임자리에 따라 다르다. 기역, 시옷, 이응의 닿자를 예로 하여 그 모임자리에 따라 분류하여 도표를 만들었다(<a href="#fig-hangul-positions-table" data-original="도표 참고">그림 3</a> 참고). 여기서 가로모임이라는 것은 닿자와 홀자가 가로로 모여지는 상태를, 세로모임이라는 것은 세로로 모여지는 상태를, 섞임모임이라는 것은 가로와 세로로 섞여 모여지는 상태를 말한다.</p>
+<table id="fig-hangul-positions-table" aria-labelledby="caption-positions"><thead><tr><th scope="col">모임자리</th><th scope="col">쓰임</th><th scope="col">민글자</th><th scope="col">받침글자</th></tr></thead><tbody><tr><th scope="row">첫닿자</th><td>가로모임</td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 3.5) scale(1 0.725)">
+    <path transform="translate(13 0) scale(0.55 1)" d="M4 4H36Q34 24 5 36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(61 0) scale(0.55 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="9.24" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 7) scale(1 0.55)">
+    <path transform="translate(13.5 0) scale(0.525 1)" d="M4 4H36Q34 24 5 36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(61.5 0) scale(0.525 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="8.82" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td></tr>
+<tr><th scope="row">첫닿자</th><td>세로모임</td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 7) scale(1 0.55)">
+    <path transform="translate(5.5 0) scale(0.925 1)" d="M3 4H36V36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(53.5 0) scale(0.925 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="15.54" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 10.5) scale(1 0.375)">
+    <path transform="translate(7 0) scale(0.85 1)" d="M3 4H36V36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(55 0) scale(0.85 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="14.28" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td></tr>
+<tr><th scope="row">첫닿자</th><td>섞임모임</td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 9.5) scale(1 0.425)">
+    <path transform="translate(13 0) scale(0.55 1)" d="M3 4H36V36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(61 0) scale(0.55 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="9.24" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 11) scale(1 0.35)">
+    <path transform="translate(13.5 0) scale(0.525 1)" d="M3 4H36V36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(61.5 0) scale(0.525 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="8.82" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td></tr>
+<tr><th scope="row">받침닿자</th><td>가로모임 및 섞임모임</td><td>—</td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 11.5) scale(1 0.325)">
+    <path transform="translate(8 0) scale(0.8 1)" d="M3 4H36V36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(56 0) scale(0.8 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="13.44" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td></tr>
+<tr><th scope="row">받침닿자</th><td>세로모임</td><td>—</td><td><svg viewBox="0 0 144 36" role="img" aria-label="ㄱ ㅅ ㅇ" fill="none" stroke="#202227" stroke-width="3.5">
+    <g transform="translate(0 10.5) scale(1 0.375)">
+    <path transform="translate(7.5 0) scale(0.825 1)" d="M3 4H36V36" vector-effect="non-scaling-stroke"/>
+    <path transform="translate(55.5 0) scale(0.825 1)" d="M20 2Q19 24 1 36M19 13Q24 31 39 36" vector-effect="non-scaling-stroke"/>
+    <ellipse cx="120" cy="20" rx="13.86" ry="16" vector-effect="non-scaling-stroke"/></g></svg></td></tr></tbody></table>
+<p class="caption" id="caption-positions"><strong>그림 3　모임자리에 따른 닿자의 분류</strong></p>
+</section>
+<section id="vowels">
+<h4>나. 홀자</h4>
+<h5>ㄱ. 기원과 모양에 따른 분류</h5>
+<p class="transcript">홀소리는 닿소리와는 그 소리내는 방법이 전혀 다르므로 홀자를 만드는 데에 있어서도 닿자와 전혀 다른 각도에서 만들어졌다. 즉, 자연의 가장 중요한 세 가지 요소로 하늘·땅·사람을 상징하는 둥근 점, 가로선, 세로선을 정하여 이를 기본 홀자의 꼴로 하고(<a href="#fig-hangul-vowels" data-original="그림 참조">그림 4</a> 참조), 이것을 바탕으로 음양의 원칙에 따라 밝은 소리는 점을 선의 위나 바른쪽에, 어두운 소리는 아래나 왼쪽에 붙이고 이들을 다시 서로 짜 맞추어 21개의 모든 홀자가 만들어진 것이다. 따라서, 이같은 홀자는 그 모양에 따라 가로와 세로, 그리고 이들이 섞여진 섞임으로 분류할 수 있고, 이는 그 소리에 따라 더 나뉠 수 있다(<a href="#fig-hangul-vowels-table" data-original="그림 참고">그림 5</a> 참고).</p>
+<figure id="fig-hangul-vowels"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 720 166" fill="#202227" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="20" text-anchor="middle">
+<title>하늘의 점, 땅의 가로선, 사람의 세로선</title>
+<defs>
+<pattern id="sky" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 2H5" stroke="#909caf" stroke-width="1.5"/></pattern>
+<pattern id="soil" width="4" height="4" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><path d="M0 2H4" stroke="#909caf" stroke-width="1.5"/></pattern>
+<pattern id="person" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M2 0V4" stroke="#909caf" stroke-width="1.5"/></pattern>
+</defs>
+<circle cx="120" cy="62" r="54" fill="url(#sky)"/><circle cx="120" cy="62" r="11"/>
+<path d="M275 66H445V116H275Z" fill="url(#soil)"/><path d="M307 48H413V60H307Z"/>
+<g fill="url(#person)"><circle cx="600" cy="27" r="20"/><path d="M565 117V73Q565 45 600 45T635 73V117Z"/></g><path d="M594 14H606V113H594Z"/>
+<text x="120" y="149">하늘 · 점</text><text x="360" y="149">땅 · 가로선</text><text x="600" y="149">사람 · 세로선</text>
+</svg></div><figcaption><div>그림 4　기본 홀자꼴의 기원</div><button type="button" data-save="hangul-vowels" aria-label="그림 4　기본 홀자꼴의 기원 SVG 저장">↓ SVG</button></figcaption></figure>
+<table id="fig-hangul-vowels-table" aria-labelledby="caption-vowels"><thead><tr><th scope="col">모양 / 소리의 밝기</th><th scope="col">밝은 소리 홀자</th><th scope="col">어두운 소리 홀자</th><th scope="col">중간 소리 홀자</th></tr></thead><tbody><tr><th scope="row">세로 홀자</th><td>ㅏ ㅑ ㅐ ㅒ</td><td>ㅓ ㅕ ㅔ ㅖ</td><td>ㅣ</td></tr>
+<tr><th scope="row">가로 홀자</th><td>ㅗ ㅛ</td><td>ㅜ ㅠ</td><td>ㅡ</td></tr>
+<tr><th scope="row">섞임 홀자</th><td>ㅘ ㅙ ㅚ</td><td>ㅝ ㅞ ㅟ</td><td>ㅢ</td></tr></tbody></table>
+<p class="caption" id="caption-vowels"><strong>그림 5　모양에 따른 홀자의 분류</strong></p>
+</section>
+<section id="vowel-position">
+<h5>ㄴ. 모임자리에 따른 차이</h5>
+<p class="transcript">홀소리는 닿소리와 달리 한 음절에서 언제나 가운데 소리를 나타내므로 소리나는 대로 적는 한글의 모아쓰기에서도 홀자는 언제나 닿자의 다음에만 올 수 있도록 그 모임자리가 간단하게 정해져 있다. 따라서, 닿자와 같이 모임자리에 따른 여러 가지 꼴의 차이는 생기지 않는다. 다만 받침의 있고 없음에 따라, 즉 민글자인지 받침 글자인지에 따라 같은 홀자라도 부분적으로 길이가 변하거나 그 모임자리가 조금 조정된다.</p>
+</section>
+<section id="syllables">
+<h3>2) 날글자의 분류</h3>
+<p class="transcript">1개의 온전한 날글자를 이루기 위해서는 쪽자가 모아져야 하므로 날글자는 제일 먼저 쪽자가 모아지는 모임꼴에 따라 분류될 수 있으며, 이는 다시 받침이 없는 민글자와 받침 글자로 더 잘게 나뉠 수 있다. 또한, 날글자의 외곽 모양에 따라서도 크게 분류될 수 있다. 그리고, 날글자의 선의 복잡한 정도, 즉 줄기의 수량에 따라 분류될 수도 있겠다. 그 밖의 기준에 따라 날글자의 분류 방법에는 여러 가지가 있을 수 있겠으나, 여기서는 위에서 말한 세 가지 기준의 분류만을 들겠다.</p>
+</section>
+<section id="blocks">
+<h4>가. 모임꼴</h4>
+<p class="transcript">쪽자가 모여지는 방법에 따라 세 가지 성격의 날글자가 있다. 즉, 첫 닿자와 홀자가 가로로 모여진 가로모임 글자와 세로모임 글자, 그리고 가로와 세로로 섞여 모여진 섞임모임 글자이다. 이렇게 이루어진 민글자에 받침이 모아져서 받침 글자가 더 생기게 되는데, 받침은 공통적으로 세로로만 모여지므로 받침 글자도 세 가지 기본 모임으로 각각 분류될 수 있다(<a href="#fig-hangul-blocks-table" data-original="도표 참고">그림 6</a> 참고).</p>
+<table id="fig-hangul-blocks-table" aria-labelledby="caption-blocks"><thead><tr><th scope="col">모임꼴 / 받침의 유무</th><th scope="col">민글자</th><th scope="col">받침글자</th></tr></thead><tbody><tr><th scope="row">가로모임 글자</th><td>가 너 재 에 라……</td><td>감 넝 엘 쟁……</td></tr>
+<tr><th scope="row">세로모임 글자</th><td>고 누 요 류 스……</td><td>공 눕 욕 를 균……</td></tr>
+<tr><th scope="row">섞임모임 글자</th><td>과 뉘 죄 왜 궤……</td><td>광 원 죕 웸……</td></tr></tbody></table>
+<p class="caption" id="caption-blocks"><strong>그림 6　모임꼴에 의한 날글자의 분류</strong></p>
+</section>
+<section id="outlines">
+<h4>나. 모양</h4>
+<p class="transcript">날글자는 비록 같은 모임꼴이라 해도 그 쪽자의 꼴에 따라 글자의 외곽 모양이 매우 달라진다. 이러한 외곽 모양은 날글자의 크기와 인상에 영향을 주며, 특히 날글자가 모여 낱말을 이룰 때 글자 사이의 공간 조정, 즉 사이 띄기에 큰 영향을 준다. 이러한 글자의 외곽 모양에 따라 글자 면적이 달라지고 글자와 글자 사이가 고르게 되지 않는 것을 바로 잡는 것은 글자 표현에서 가장 중요한 부분이므로 따라서 글자의 외곽 모양 역시 중요한 문제라 하겠다. 글자의 모양을 세분하면 그 수가 많겠으나, 공통적인 성격으로 크게 나누면 명조체의 경우 열 가지의 모양으로 나뉠 수 있겠다(<a href="#fig-hangul-outlines-table" data-original="도표 참고">그림 7</a> 참고). 물론 글자체에 따라서 쪽자의 비례와 모임꼴이 변하면 이러한 열 가지의 분류도 달라질 수 있다.</p>
+<div class="modes" role="group" aria-label="외곽 도해 표시">
+<button data-mode="both" aria-pressed="true">겹쳐 보기</button>
+<button data-mode="letter" aria-pressed="false">글자만</button>
+<button data-mode="outline" aria-pressed="false">외곽만</button>
+</div><table id="fig-hangul-outlines-table" aria-labelledby="caption-outlines"><thead><tr><th scope="col">도해</th><th scope="col">외곽 모양</th><th scope="col">분류</th><th scope="col">예시</th><th scope="col">모임꼴</th><th scope="col">저장</th></tr></thead><tbody><tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>다 · 다꼴사다리</title>
+<desc>명조체의 다 위에 다꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(18 29) scale(0.8 1.35)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(80 11)" d="M-11 0Q-3 -1 6 4L5 12V85Q4 97 -1 99Q-4 91 -4 87V10Q-4 5 -11 2Z"/>
+<path transform="translate(82 52)" d="M0 5Q8 5 14 0Q24 2 24 6Q24 8 19 8H0Z"/>
+</g>
+<polygon class="outline" points="18,31 82,10 106,57 82,110 18,83" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">다꼴사다리</th>
+<td>밝은 소리 민글자</td><td class="examples">다, 나, 야, 와</td>
+<td class="grouping">가로모임 및 섞임모임 글자</td>
+<td><button type="button" data-save="hangul-da" aria-label="다 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>담 · 담꼴사다리</title>
+<desc>명조체의 담 위에 담꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(14 21) scale(0.8 1.1)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(78 10)" d="M-11 0Q-3 -1 6 4L5 12V43Q4 55 -1 57Q-4 49 -4 45V10Q-4 5 -11 2Z"/>
+<path transform="translate(80 38)" d="M0 5Q8 5 14 0Q24 2 24 6Q24 8 19 8H0Z"/>
+<path transform="translate(29 70)" fill-rule="evenodd" d="M0 2L11 5L49 3L54 0L64 5L61 10L58 31Q57 37 53 38L50 34L15 35L12 38L8 35L5 11Z M14 9L16 30L50 29L52 7Z"/>
+</g>
+<polygon class="outline" points="14,23 78,9 104,45 86,108 42,108 14,64" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">담꼴사다리</th>
+<td>밝은 소리 받침 글자</td><td class="examples">담, 날, 양, 왔</td>
+<td class="grouping">가로모임 및 섞임모임 글자</td>
+<td><button type="button" data-save="hangul-dam" aria-label="담 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>더 · 더꼴사다리</title>
+<desc>명조체의 더 위에 더꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(16 27) scale(0.7667 1.375)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(93 11)" d="M-11 0Q-3 -1 6 4L5 12V83Q4 95 -1 97Q-4 89 -4 85V10Q-4 5 -11 2Z"/>
+<path transform="translate(56 51)" d="M0 2Q9 5 34 0V5L9 9Q7 9 0 4Z"/>
+</g>
+<polygon class="outline" points="16,30 98,12 98,108 16,82" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">더꼴사다리<span>(선 사다리)</span></th>
+<td>어두운 및 중간 소리 민글자</td><td class="examples">더, 여, 개, 베</td>
+<td class="grouping">가로모임 및 섞임모임 글자</td>
+<td><button type="button" data-save="hangul-deo" aria-label="더 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>덤 · 덤꼴사다리</title>
+<desc>명조체의 덤 위에 덤꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(15 19) scale(0.7667 1.05)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(90 10)" d="M-11 0Q-3 -1 6 4L5 12V42Q4 54 -1 56Q-4 48 -4 44V10Q-4 5 -11 2Z"/>
+<path transform="translate(54 33)" d="M0 2Q9 5 34 0V5L9 9Q7 9 0 4Z"/>
+<path transform="translate(32 70)" fill-rule="evenodd" d="M0 2L11 5L49 3L54 0L64 5L61 10L58 31Q57 37 53 38L50 34L15 35L12 38L8 35L5 11Z M14 9L16 30L50 29L52 7Z"/>
+</g>
+<polygon class="outline" points="15,22 95,10 95,108 43,108 15,61" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">덤꼴사다리</th>
+<td>어두운 및 중간 소리 받침 글자</td><td class="examples">덤, 열, 갰, 벤</td>
+<td class="grouping">가로모임 및 섞임모임 글자</td>
+<td><button type="button" data-save="hangul-deom" aria-label="덤 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>도 · 도꼴사다리</title>
+<desc>명조체의 도 위에 도꼴사다리 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(31 20) scale(0.9667 1.025)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(60 64)" d="M-12 0Q-8 -2 5 4L4 30H-5L-6 9Q-6 5 -12 2Z"/>
+<path transform="translate(12 87) scale(1.0213 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+</g>
+<polygon class="outline" points="31,20 89,20 108,99 12,99" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">도꼴사다리<span>(바른사다리)</span></th>
+<td>어두운 및 중간 소리 민글자</td><td class="examples">도, 르, 묘, 고</td>
+<td class="grouping">가로모임 및 섞임모임 글자</td>
+<td><button type="button" data-save="hangul-do" aria-label="도 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>두 · 두꼴마름모</title>
+<desc>명조체의 두 위에 두꼴마름모 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(31 15) scale(0.9667 1.025)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(13 60) scale(1 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path transform="translate(60 67)" d="M-9 0H6L4 26Q2 40 -2 42Q-5 39 -5 33L-6 7Z"/>
+</g>
+<polygon class="outline" points="31,15 89,15 107,66 59,110 13,66" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">두꼴마름모</th>
+<td>어두운 소리 민글자</td><td class="examples">두, 규, 루</td>
+<td class="grouping">세로모임 글자</td>
+<td><button type="button" data-save="hangul-du" aria-label="두 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>수 · 수꼴마름모</title>
+<desc>명조체의 수 위에 수꼴마름모 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(60 11)" d="M-6 0Q5 2 8 7L4 13C7 18 14 21 23 25Q34 30 34 39Q33 45 27 41Q12 31 2 17Q-11 37 -34 44L-35 42C-19 32 -8 20 -4 8Z"/>
+<path transform="translate(12 55) scale(1.0213 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path transform="translate(60 63)" d="M-9 0H6L4 26Q2 40 -2 42Q-5 39 -5 33L-6 7Z"/>
+</g>
+<polygon class="outline" points="60,10 108,60 59,111 12,60" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">수꼴마름모<span>(바른마름모)</span></th>
+<td>어두운 소리 민글자 중 첫닿자 ㅅ, ㅇ</td><td class="examples">수, 슈, 유</td>
+<td class="grouping">세로모임 글자</td>
+<td><button type="button" data-save="hangul-su" aria-label="수 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>돔 · 여섯모꼴</title>
+<desc>명조체의 돔 위에 여섯모꼴 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(32 10) scale(0.9333 0.75)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(60 41)" d="M-12 0Q-8 -2 5 4L4 19H-5L-6 9Q-6 5 -12 2Z"/>
+<path transform="translate(12 54) scale(1.0213 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path transform="translate(28 71)" fill-rule="evenodd" d="M0 2L11 5L49 3L54 0L64 5L61 10L58 31Q57 37 53 38L50 34L15 35L12 38L8 35L5 11Z M14 9L16 30L50 29L52 7Z"/>
+</g>
+<polygon class="outline" points="32,10 88,10 108,58 87,110 33,110 12,58" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">여섯모꼴 글자</th>
+<td>받침 글자</td><td class="examples">돔, 곰, 글, 울, 용</td>
+<td class="grouping">세로모임 글자</td>
+<td><button type="button" data-save="hangul-dom" aria-label="돔 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>소 · 세모꼴</title>
+<desc>명조체의 소 위에 세모꼴 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(60 16)" d="M-6 0Q5 2 8 7L4 13C7 18 14 21 23 25Q34 30 34 39Q33 45 27 41Q12 31 2 17Q-11 37 -34 44L-35 42C-19 32 -8 20 -4 8Z"/>
+<path transform="translate(60 65)" d="M-12 0Q-8 -2 5 4L4 30H-5L-6 9Q-6 5 -12 2Z"/>
+<path transform="translate(10 88) scale(1.0638 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+</g>
+<polygon class="outline" points="60,16 110,100 10,100" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">세모꼴 글자</th>
+<td>밝은 및 중간 소리 민글자 중 첫 닿자 ㅅ, ㅇ</td><td class="examples">스, 으, 소, 오, 쇼</td>
+<td class="grouping">세로모임 글자</td>
+<td><button type="button" data-save="hangul-so" aria-label="소 SVG 저장">↓ SVG</button></td>
+</tr>
+<tr>
+<td class="sample"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>끓 · 네모꼴</title>
+<desc>명조체의 끓 위에 네모꼴 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path d="M23 12L32 14L52 12L56 10L64 14L60 22Q55 34 45 41L43 40Q49 29 51 17L31 20Z M65 13L70 14L88 12L92 10L100 14L96 22Q91 34 81 41L79 40Q85 29 87 17L70 20Z"/>
+<path transform="translate(16 40) scale(0.9362 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path d="M18 59L25 61L44 59L48 57L56 61L53 77L48 81L44 79L30 80L30 96Q41 95 56 92L56 96L25 104L20 100L21 82L17 74L27 76L44 74L45 64L25 67Z M69 55Q89 54 91 61Q91 67 85 65L70 58Z M58 69L68 70L92 68L97 66Q108 70 103 73L66 76Z"/>
+<ellipse cx="81" cy="94" rx="15" ry="13" fill="none" stroke="#202227" stroke-width="7"/>
+</g>
+<polygon class="outline" points="16,10 104,10 104,110 16,110" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg></td>
+<th scope="row">네모꼴 글자</th>
+<td>쌍받침 있는 글자</td><td class="examples">끓, 뚫, 곪, 긁</td>
+<td class="grouping">세로모임 글자</td>
+<td><button type="button" data-save="hangul-kkeul" aria-label="끓 SVG 저장">↓ SVG</button></td>
+</tr></tbody></table>
+<p class="caption" id="caption-outlines"><strong>그림 7　명조체의 모양에 의한 날글자의 분류</strong></p>
+</section>
+<section id="stems">
+<h4>다. 줄기 수</h4>
+<p class="transcript">쪽자의 줄기 수량과 그것이 모여지는 데에 따라 줄기 수가 아주 간단한 글자로부터 대단히 많은 글자에 이르기까지 여러 가지의 날글자가 만들어진다. 이러한 글자마다 갖고 있는 줄기 수의 차이는 글자의 면적과 인상에 많은 영향을 준다. 그래서 각 글자를 이루고 있는 줄기의 수량에 따라 날글자를 분류하는 것도 글자의 파악에 도움이 될 수 있다. 날글자의 모든 줄기를 일정한 원칙에 따라 가로와 세로 줄기로 간단히 나누어 이들의 수량에 따라 민글자 268개와 받침 글자 1,216개를 조사한 연구에서 보면 줄기 수에 따라 날글자가 분류되었으며〈도표 참고〉여기서 날글자의 분포 현상을 요약하면 다음과 같다. 즉, 민글자에서 가장 간단한 글자는 줄기 수 3개, 가장 복잡한 글자는 줄기 수 11개이며 받침 글자는 줄기 수 5개와 17개에 이른다. 또한, 모든 글자가 줄기 수 3개와 17개 사이에 고루 분포된 것이 아니고 민글자의 70%가 줄기 수 5개와 7개 사이에 몰려 있으며, 받침 글자 역시 69.7%가 줄기 수 7개에서 10개사이에 몰려 있다. 또한, 줄기 수가 같은 글자라도 가로 줄기와 세로 줄기의 수량의 차이에 따른 글자의 분포를 보면 그 차이가 없거나 적은 쪽, 그 중에서도 가로 줄기가 더 많은 쪽에 몰려 있다. 민글자의 74.2%가 줄기 수의 차이가 0에서 2개 사이, 그 중에서도 가로 줄기가 많은 쪽에 몰려 있고, 받침 글자의 73.7%가 역시 0에서 2개 혹은 3개 사이와 그 중 가로 줄기가 많은 쪽에 몰려 있다.</p>
+</section>
+</article>
+<article id="balance">
+<div class="chapter"><h2><span>2-2</span>글자 표현의 기본</h2><p class="transcript">어떠한 꼴의 글자이든 글자 표현에 기본적으로 필요한 것은 글자 속의 줄기와 줄기 혹은 글자와 글자 사이의 균형과 조화의 원리를 터득하는 것이다. 그런데, 이러한 균형과 조화는 대체로 눈의 착시 현상을 알맞게 교정해 줌으로써 이루어진다. 눈의 착시 현상이란 실제의 상태와는 다르게 잘못 보이는 현상을 말하며, 실제의 칫수는 같더라도 경우에 따라 달리 보이게 되는 이러한 착시 현상은 실제의 칫수를 수정해서 결과적으로 같은 길이로 느껴지도록 반드시 교정해 주어야 하는 것이다. 글자의 균형 원리 및 착시 현상은 글자 표현에 앞서서 간단한 도형을 통하여 훈련할 수 있다.</p></div>
+<div class="topics"><section id="topic-1-1">
+<h3>1) 도형의 크기와 균형</h3>
+<p class="transcript"><strong>위 아래의 크기의 착시</strong> : 시각 중심(Optical Centering)은 일반적으로 실제의 중심보다 조금 위에 있다. <a href="#fig-1-1">그림 1</a>의 정가운데를 지나는 십자는 오른쪽과 같이 시각 중심으로 조정하였을 때 균형감을 갖는다. 그러나, 시각 중심을 적용하느냐 안하느냐 하는 데에는 관례상 감각상 혹은 배열상의 세 가지 요인(Factor)에 따라 결정될 것이다. <a href="#fig-1-2">그림 2</a>에서와 같이 같은 크기를 위아래로 겹치면 윗쪽의 것이 크게 보이므로 반드시 윗쪽을 조금 적게 함으로써 균형감을 갖는다.</p>
+<div class="figures"><figure id="fig-1-1"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 1 · 십자의 중심</title>
+<desc>왼쪽은 정중앙, 오른쪽은 가로획을 조금 올린 모습이다. 세로획의 길이는 같다.</desc>
+<rect x="125.5" y="29" width="13" height="152"/><rect x="56" y="98.5" width="152" height="13"/>
+<rect x="341.5" y="29" width="13" height="152"/><rect x="272" y="90.5" width="152" height="13"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M23 105H457M132 14V196M348 14V196"/><g stroke-dasharray="none" fill="white">
+<circle cx="132" cy="105" r="4"/><circle cx="348" cy="97" r="4"/>
+</g>
+</g>
+</svg></div><figcaption><div>그림 1</div><button type="button" data-save="1-1" aria-label="그림 1 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-1-2"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 2 · 위아래가 같은 도형</title>
+<desc>같은 크기를 위아래로 쌓았다. 위쪽이 더 커 보인다면 윗부분을 조금 줄여 본다.</desc>
+<g fill="none" stroke="#202227" stroke-width="6">
+<rect x="52" y="29" width="76" height="152"/><path d="M52 105H128"/><circle cx="228" cy="67" r="38"/><circle cx="228" cy="143" r="38"/><path d="M315 62l32 -37q33 18 66 0l32 37q-65 43 -130 0Z"/>
+<path d="M315 139l32 -37q33 18 66 0l32 37q-65 43 -130 0Z"/>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M24 105H456M90 15V195M228 15V195M380 10V200"/>
+</g>
+</svg></div><figcaption><div>그림 2</div><button type="button" data-save="1-2" aria-label="그림 2 SVG 저장">↓ SVG</button></figcaption></figure></div>
+</section>
+<section id="topic-1-2">
+<p class="transcript"><strong>굵기의 착시</strong> : <a href="#fig-1-3">그림 3</a>에서와 같이 같은 굵기의 수직선과 수평선의 경우 수평선이 더욱 굵게 보인다. 오른쪽 수평선과 같이 조금 가늘게 조정함으로써 같은 굵기로 균형감을 갖게 된다. <a href="#fig-1-4">그림 4</a>에서 같은 굵기의 수직·수평·사선은 오른쪽과 같이 수평선은 조금 가늘게, 사선은 조금 굵게 함으로써 같은 굵기로 보이게 된다. 특히, 사선의 굵기는 수평의 칫수로 하면 가늘게 보이며 반드시 사선에 수직한 방향으로 칫수를 맞추어야 된다.</p>
+<div class="figures"><figure id="fig-1-3"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 3 · 세로획을 기준으로 비교하기</title>
+<desc>왼쪽 가로획은 가운데 세로획과 같은 굵기다. 오른쪽 가로획은 조금 가늘다.</desc>
+<rect x="34" y="91" width="132" height="28"/><rect x="226" y="34" width="28" height="142"/><rect x="314" y="93.5" width="132" height="23"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 91H464M16 119H464"/><path d="M226 18V192M254 18V192"/>
+</g>
+</svg></div><figcaption><div>그림 3</div><button type="button" data-save="1-3" aria-label="그림 3 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-1-4"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 4 · 사선을 재는 방향</title>
+<desc>왼쪽은 사선의 밑변을 세로획 너비에 맞췄다. 오른쪽은 사선에 직각인 두께를 맞추고 가로획을 줄였다.</desc>
+<rect x="37" y="32" width="28" height="140"/><rect x="83" y="32" width="140" height="28"/><path d="M83 172l106 -106h28l-106 106Z"/><rect x="265" y="32" width="28" height="140"/><rect x="311" y="32" width="140" height="23"/><path d="M311 172l106 -106h40l-106 106Z"/><g fill="none" stroke="#202227" stroke-width="1.7">
+<path d="M37 181h28m0 -5v10m-28 -10v10"/><path d="M83 181h28m0 -5v10m-28 -10v10"/><path d="M265 181h28m0 -5v10m-28 -10v10"/><path d="M306 177l20 20M302 181l9 -9M322 201l29 -29"/>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M83 172l106 -106M111 172l106 -106M311 172l106 -106M351 172l106 -106"/><g stroke-dasharray="none" stroke-width="3">
+<path d="M129 126l14 14M357 126l20 20M37 109h28M265 109h28"/>
+</g>
+</g>
+</svg></div><figcaption><div>그림 4</div><button type="button" data-save="1-4" aria-label="그림 4 SVG 저장">↓ SVG</button></figcaption></figure></div>
+</section>
+<section id="topic-1-3">
+<p class="transcript"><strong>시각 삭제와 크기 조정</strong> : <a href="#fig-1-5">그림 5</a>는 똑같은 크기의 정사각형에 꽉 차도록 그려진 네모꼴·원·세모꼴·마름모꼴이지만 네모꼴에 비해 다른 도형은 각각 작아보이며, <a href="#fig-1-6">그림 6</a>과 같이 크기가 같아 보이도록 조정하면 정사각형의 기준선에서 조금씩 밖으로 나가게 된다. 이렇게 밖으로 나간 둥근 부분이나 뾰족한 부분들은 실제 시각상으로는 크기로 느껴지지 않고 무시되며, 이러한 부분들을 시각 삭제(Visual off-cuts) 부분이라 한다. <a href="#fig-1-5">그림 5</a>의 나머지 도형들은 시각 삭제 부분을 빼고 남은 크기만이 느껴지므로 시각 삭제가 전혀 없는 네모꼴에 비해 아주 작게 보인다. 시각 삭제는 글자 표현에 가장 많이 일어나는 현상이다.</p>
+<div class="figures"><figure id="fig-1-5"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" role="img" fill="#202227">
+<title>그림 5 · 같은 틀에 맞춘 크기</title>
+<desc>네 도형의 가로와 세로 범위가 같다. 네모와 비교해 나머지 도형이 얼마나 커 보이는지 살핀다.</desc>
+<rect x="30" y="47" width="84" height="84"/><path d="M184 47L226 131h-84Z"/><circle cx="296" cy="89" r="42"/><path d="M408 47l42 42 -42 42 -42 -42Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 47H464M16 131H464"/><rect x="30" y="47" width="84" height="84"/>
+<rect x="142" y="47" width="84" height="84"/>
+<rect x="254" y="47" width="84" height="84"/>
+<rect x="366" y="47" width="84" height="84"/>
+</g>
+</svg></div><figcaption><div>그림 5</div><button type="button" data-save="1-5" aria-label="그림 5 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-1-6"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" role="img" fill="#202227">
+<title>그림 6 · 눈에 맞춘 크기</title>
+<desc>네모는 그대로 두고 세모와 마름모의 꼭짓점, 원의 둥근 끝을 기준선 밖까지 늘렸다.</desc>
+<rect x="30" y="47" width="84" height="84"/><path d="M184 37L236 141h-104Z"/><circle cx="296" cy="89" r="46"/><path d="M408 37l52 52 -52 52 -52 -52Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 47H464M16 131H464"/><rect x="30" y="47" width="84" height="84"/>
+<rect x="142" y="47" width="84" height="84"/>
+<rect x="254" y="47" width="84" height="84"/>
+<rect x="366" y="47" width="84" height="84"/>
+</g>
+</svg></div><figcaption><div>그림 6</div><button type="button" data-save="1-6" aria-label="그림 6 SVG 저장">↓ SVG</button></figcaption></figure></div>
+</section>
+<section id="topic-1-4">
+<p class="transcript"><a href="#fig-1-7">그림 7</a>에서 똑같은 크기의 정사각형 속에 채워진 여러 가지 도형의 각기 다른 크기가 고르게 조정되면 <a href="#fig-1-8">그림 8</a>과 같이 시각 삭제 부분을 기준선 밖으로 확대시킴으로써 가능해진다는 것을 알 수 있다.</p>
+<div class="figures"><figure id="fig-1-7"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 7 · 같은 칸에 넣은 여덟 모양</title>
+<desc>십자, 네모, 원, 마름모와 아래 네 모양의 바깥 폭과 높이를 같은 칸에 맞췄다.</desc>
+<rect x="66" y="21" width="12" height="74"/><rect x="35" y="52.5" width="74" height="11"/><g fill="none" stroke="#202227" stroke-width="12">
+<rect x="153" y="27" width="62" height="62"/><circle cx="296" cy="58" r="31"/>
+</g><g fill="none" stroke="#202227" stroke-width="11">
+<path d="M408 28.78l29.22 29.22 -29.22 29.22 -29.22 -29.22Z"/>
+</g><rect x="35" y="115" width="12" height="74"/><rect x="97" y="115" width="12" height="74"/><rect x="35" y="146.5" width="74" height="11"/><path d="M184 115L221 189H147ZM184 140L162 178H206Z"/><rect x="259" y="115" width="74" height="11"/><rect x="290" y="115" width="12" height="74"/><path d="M371 115H445V189H371v-11H433v-52H371Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<rect x="35" y="21" width="74" height="74"/><rect x="35" y="115" width="74" height="74"/>
+<rect x="147" y="21" width="74" height="74"/><rect x="147" y="115" width="74" height="74"/>
+<rect x="259" y="21" width="74" height="74"/><rect x="259" y="115" width="74" height="74"/>
+<rect x="371" y="21" width="74" height="74"/><rect x="371" y="115" width="74" height="74"/>
+</g>
+</svg></div><figcaption><div>그림 7</div><button type="button" data-save="1-7" aria-label="그림 7 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-1-8"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 8 · 모양마다 다르게 확장한 결과</title>
+<desc>네모를 기준으로 둥근 면, 꼭짓점, 가느다란 획 끝을 서로 다른 만큼 칸 밖으로 내밀었다.</desc>
+<rect x="66" y="15.5" width="12" height="85"/><rect x="29.5" y="52.5" width="85" height="11"/><g fill="none" stroke="#202227" stroke-width="12">
+<rect x="153" y="27" width="62" height="62"/><circle cx="296" cy="58" r="34"/>
+</g><g fill="none" stroke="#202227" stroke-width="11">
+<path d="M408 21.78l36.22 36.22 -36.22 36.22 -36.22 -36.22Z"/>
+</g><rect x="30" y="115" width="12" height="74"/><rect x="102" y="115" width="12" height="74"/><rect x="30" y="146.5" width="84" height="11"/><path d="M184 105L230 194H138ZM184 130L156 183H212Z"/><rect x="253" y="115" width="86" height="11"/><rect x="290" y="115" width="12" height="81"/><path d="M366 115H445V189H366v-11H433v-52H366Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<rect x="35" y="21" width="74" height="74"/><rect x="35" y="115" width="74" height="74"/>
+<rect x="147" y="21" width="74" height="74"/><rect x="147" y="115" width="74" height="74"/>
+<rect x="259" y="21" width="74" height="74"/><rect x="259" y="115" width="74" height="74"/>
+<rect x="371" y="21" width="74" height="74"/><rect x="371" y="115" width="74" height="74"/>
+</g>
+</svg></div><figcaption><div>그림 8</div><button type="button" data-save="1-8" aria-label="그림 8 SVG 저장">↓ SVG</button></figcaption></figure></div>
+</section>
+<section id="topic-2-1">
+<h3>2) 도형의 배열과 균형</h3>
+<p class="transcript"><a href="#fig-2-1">그림 1</a>은 똑같은 정사각형에 채워진 단순한 도형을 같은 간격으로 일직선상에 배열한 것이지만, 우리의 눈에는 간격도 다르고 일직선에 나란하게 보이지 않고 있다. <a href="#fig-2-2">그림 2</a>는 이를 조정하여 간격도 같고 나란하게 배열한 것이다. 이를 <a href="#fig-2-3">그림 3</a>과 같이 분석해 보면 이 곳에도 시각 삭제의 원리가 있다. 즉, 기준선과 수직 및 수직에 가까운 선은 시각 삭제가 되기 때문에 그 기준선에 나란하기 위해서는 시각 삭제 부분만큼이 기준선 밖으로 나가야 되는 것이다. 이것은 도형의 간격을 고르게 하는 데에도 적용된다. <a href="#fig-2-3">그림 3</a>에서 도형의 폭을 나타내는 기준선 밖으로 나간 부분은 시각 삭제가 되어 간격의 기준은 도형의 끝 부분이 아니고 시각 삭제 부분을 뺀 기준선이 되는 것이다.</p>
+<div class="figures triple"><figure id="fig-2-1"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 1 · 같은 간격으로 나열</title>
+<desc>네 칸의 높이와 간격이 같다. 두 세로획 사이와 마지막 두 모양 사이를 비교한다.</desc>
+<path d="M35 99H94V68H109V142H94V111H35ZM147 68H162V99H221V111H162V142H147ZM259 68H333V80H303V142H289V80H259ZM371 130H401V68H415V130H445V142H371Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<rect x="35" y="68" width="74" height="74"/>
+<rect x="147" y="68" width="74" height="74"/>
+<rect x="259" y="68" width="74" height="74"/>
+<rect x="371" y="68" width="74" height="74"/><path d="M16 68H464M16 142H464"/>
+</g>
+</svg></div><figcaption><div>그림 1</div><button type="button" data-save="2-1" aria-label="그림 1 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-2-2"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 2 · 눈으로 맞춘 배열</title>
+<desc>마주 보는 세로획 사이는 그대로 두고, 열린 공간을 향한 획 끝은 더 가까이 붙였다.</desc>
+<path d="M28 99H94V63H109V147H94V111H28ZM147 63H162V99H228V111H162V147H147ZM252 68H340V80H303V149H289V80H252ZM364 130H401V61H415V130H452V142H364Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 68H464M16 142H464"/><path d="M35 68V142M109 68V142M147 68V142M221 68V142M259 68V142M333 68V142M371 68V142M445 68V142"/>
+</g>
+</svg></div><figcaption><div>그림 2</div><button type="button" data-save="2-2" aria-label="그림 2 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-2-3"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 43 480 128" role="img" fill="#202227">
+<title>그림 3 · 보정한 배열의 기준선</title>
+<desc>그림 2에 기준선을 겹쳤다. 가는 획 끝은 선 밖까지 나간다. 간격을 잴 때는 안쪽 기준선으로 돌아온다.</desc>
+<g fill="none" stroke="#202227" stroke-width="1.2">
+<rect x="35" y="68" width="410" height="74"/><path d="M109 68v74M147 68v74M221 68v74M259 68v74M333 68v74M371 68v74"/>
+</g><path d="M28 99H94V63H109V147H94V111H28ZM147 63H162V99H228V111H162V147H147ZM252 68H340V80H303V149H289V80H252ZM364 130H401V61H415V130H452V142H364Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 68H464M16 142H464"/><g stroke-dasharray="none">
+<path d="M109 155h38m0 -5v10m-38 -10v10"/><path d="M221 155h38m0 -5v10m-38 -10v10"/><path d="M333 155h38m0 -5v10m-38 -10v10"/>
+</g>
+</g>
+</svg></div><figcaption><div>그림 3</div><button type="button" data-save="2-3" aria-label="그림 3 SVG 저장">↓ SVG</button></figcaption></figure></div>
+</section>
+<section id="topic-2-2">
+<div class="figures"><figure id="fig-2-4"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 178" role="img" fill="#202227">
+<title>그림 4 · 가장 가까운 끝끼리 측정</title>
+<desc>도형 끝 사이 거리는 같다. 빗면이나 곡선 옆에는 네모 사이보다 검은 공간이 많이 남는다.</desc>
+<g transform="translate(0 0)">
+<rect x="18" y="52" width="449" height="76"/><g fill="#fff" stroke="#202227" stroke-width="1.5">
+<rect x="18" y="52" width="71" height="76"/><rect x="118" y="52" width="71" height="76"/><path d="M256 46L294 134h-76Z"/><path d="M323 46h76l-38 88Z"/><circle cx="467" cy="90" r="39"/>
+</g><g fill="none" stroke="#202227" stroke-width="1.35">
+<path d="M89 145h29m0 -5v10m-29 -10v10"/>
+<path d="M189 145h29m0 -5v10m-29 -10v10"/>
+<path d="M294 145h29m0 -5v10m-29 -10v10"/>
+<path d="M399 145h29m0 -5v10m-29 -10v10"/>
+</g>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g transform="translate(0 0)">
+<path d="M89 40V142m29 0V40"/>
+<path d="M189 40V142m29 0V40"/>
+<path d="M294 40V142m29 0V40"/>
+<path d="M399 40V142m29 0V40"/>
+</g>
+</g>
+</svg></div><figcaption><div>그림 4</div><button type="button" data-save="2-4" aria-label="그림 4 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-2-5"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 178" role="img" fill="#202227">
+<title>그림 5 · 보정한 기준선끼리 측정</title>
+<desc>도형 끝이 눈금 안으로 들어왔다. 세모와 원을 더 가깝게 옮겨 검은 공간의 차이를 줄였다.</desc>
+<g transform="translate(36 0)">
+<rect x="18" y="52" width="383" height="76"/><g fill="#fff" stroke="#202227" stroke-width="1.5">
+<rect x="18" y="52" width="71" height="76"/><rect x="118" y="52" width="71" height="76"/><path d="M245 46L283 134h-76Z"/><path d="M274 46h76l-38 88Z"/><circle cx="401" cy="90" r="39"/>
+</g><g fill="none" stroke="#202227" stroke-width="1.35">
+<path d="M89 145h29m0 -5v10m-29 -10v10"/>
+<path d="M189 145h29m0 -5v10m-29 -10v10"/>
+<path d="M264 145h29m0 -5v10m-29 -10v10"/>
+<path d="M361 145h29m0 -5v10m-29 -10v10"/>
+</g>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g transform="translate(36 0)">
+<path d="M89 40V142m29 0V40"/>
+<path d="M189 40V142m29 0V40"/>
+<path d="M264 40V142m29 0V40"/>
+<path d="M361 40V142m29 0V40"/>
+</g>
+</g>
+</svg></div><figcaption><div>그림 5</div><button type="button" data-save="2-5" aria-label="그림 5 SVG 저장">↓ SVG</button></figcaption></figure></div>
+<p class="transcript"><a href="#fig-2-4">그림 4</a>는 네모꼴·세모꼴·원의 끝을 기준으로 똑같은 간격으로 배열하였을 때의 간격을 보인 것이다. <a href="#fig-2-5">그림 5</a>는 도형 끝 부분의 시각 삭제를 기준선 밖으로 내보냄으로써 간격이 고르게 균형감을 갖게 된 것을 보이고 있다. 시각 삭제의 정도는 도형의 꼴에 따라 차이가 많으나, 일반적으로 원호와 같이 기준선에 가까울수록 적고, 기준선에 수직이 될수록 많다.</p>
+</section>
+<section id="topic-2-3">
+<div class="figures"><figure id="fig-2-6"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" role="img" fill="#202227">
+<title>그림 6 · 일정한 간격</title>
+<desc>모든 이웃 사이의 거리가 같아서 여덟 모양이 한 줄로 이어져 보인다.</desc>
+<g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="55" cy="89" r="16.5"/>
+</g><rect x="102" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="165" cy="89" r="16.5"/>
+</g><rect x="212" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="275" cy="89" r="16.5"/>
+</g><rect x="322" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="385" cy="89" r="16.5"/>
+</g><rect x="432" y="54" width="16" height="70"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g stroke-dasharray="none">
+<path d="M78 140h24m0 -5v10m-24 -10v10"/><path d="M118 140h24m0 -5v10m-24 -10v10"/><path d="M188 140h24m0 -5v10m-24 -10v10"/><path d="M228 140h24m0 -5v10m-24 -10v10"/><path d="M298 140h24m0 -5v10m-24 -10v10"/><path d="M338 140h24m0 -5v10m-24 -10v10"/><path d="M408 140h24m0 -5v10m-24 -10v10"/>
+</g>
+</g>
+</svg></div><figcaption><div>그림 6</div><button type="button" data-save="2-6" aria-label="그림 6 SVG 저장">↓ SVG</button></figcaption></figure>
+<figure id="fig-2-7"><div class="plate"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" role="img" fill="#202227">
+<title>그림 7 · 서로 다른 간격</title>
+<desc>가까운 막대와 원이 한 쌍으로 묶인다. 양 끝에는 홀로 떨어진 원과 막대가 남는다.</desc>
+<g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="55" cy="89" r="16.5"/>
+</g><rect x="113" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="161" cy="89" r="16.5"/>
+</g><rect x="219" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="267" cy="89" r="16.5"/>
+</g><rect x="325" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="373" cy="89" r="16.5"/>
+</g><rect x="432" y="54" width="16" height="70"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g stroke-dasharray="none">
+<path d="M78 140h35m0 -5v10m-35 -10v10"/><path d="M129 140h9m0 -5v10m-9 -10v10"/><path d="M184 140h35m0 -5v10m-35 -10v10"/><path d="M235 140h9m0 -5v10m-9 -10v10"/><path d="M290 140h35m0 -5v10m-35 -10v10"/><path d="M341 140h9m0 -5v10m-9 -10v10"/><path d="M396 140h36m0 -5v10m-36 -10v10"/>
+</g>
+</g>
+</svg></div><figcaption><div>그림 7</div><button type="button" data-save="2-7" aria-label="그림 7 SVG 저장">↓ SVG</button></figcaption></figure></div>
+<p class="transcript"><a href="#fig-2-6">그림 6</a>에서는 똑같은 단위 도형이 똑같은 간격으로 배열되어 있어서 여기서는 부분적으로 나뉘어지지 않지만, <a href="#fig-2-7">그림 7</a>에서는 간격의 차이를 줌으로써 몇 개의 집단으로 나뉘어 보이는데, 여기서 가까운 것끼리가 한 집단으로 보이는 것을 알 수 있다. 이러한 현상은 웰드하이머(Wertheimer)의 집단화(Grouping)의 여러 법칙 중 접근의 법칙(Proximity)이라 하며, 글자 표현에서 자주 적용되는 것이다.</p>
+</section></div>
+</article>
+</main>
+  </div>
+  <footer>22–27쪽 전사본 · 도해는 다시 그렸으며 25쪽의 줄기 수 분류표 두 개는 생략했다.</footer>
+</div>
+<script>
+const outlines = document.getElementById("outlines");
+const modes = [...outlines.querySelectorAll("[data-mode]")];
+for (const mode of modes) mode.onclick = () => {
+  outlines.dataset.view = mode.dataset.mode;
+  for (const option of modes) option.setAttribute("aria-pressed", option === mode);
+};
+const guides = document.getElementById("guides");
+guides.onclick = () => guides.setAttribute("aria-pressed", document.body.classList.toggle("show"));
+document.getElementById("print").onclick = () => window.print();
+document.querySelectorAll("[data-save]").forEach(button => {
+  button.onclick = () => {
+    const svg = button.closest("figure,tr").querySelector(".plate svg,.sample svg").cloneNode(true);
+    const visible = svg.querySelector(".guides") && document.body.classList.contains("show");
+    const view = button.closest("tr") && outlines.dataset.view;
+    if (view === "letter") svg.querySelector(".outline").remove();
+    if (view === "outline") svg.querySelector(".letter").remove();
+    if (visible) svg.querySelector(".guides").removeAttribute("display");
+    const blob = new Blob([new XMLSerializer().serializeToString(svg)], {type: "image/svg+xml"});
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "glyphian-" + button.dataset.save + (view && view !== "both" ? "-" + view : visible ? "-guides" : "") + ".svg";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  };
+});
+const sections = [...document.querySelectorAll("section")];
+function track() {
+  guides.hidden = document.getElementById("balance").getBoundingClientRect().top > window.innerHeight;
+  const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+  const current = atEnd ? sections.at(-1) :
+    sections.findLast(section => section.getBoundingClientRect().top <= 120) || sections[0];
+  document.querySelectorAll("nav a").forEach(link => {
+    if (link.hash === "#" + current.id) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll", track, {passive: true});
+window.addEventListener("resize", track);
+track();
+</script>
+</body>
+</html>

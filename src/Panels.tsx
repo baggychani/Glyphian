@@ -116,7 +116,13 @@ export function Library({
           ))}
         </div>
       </div>
-      <div className="families" ref={scroll} key={tab} data-tab={tab}>
+      <div
+        className="families"
+        ref={scroll}
+        key={tab}
+        data-tab={tab}
+        data-script={script.id}
+      >
         {[...new Set(script.letters.map((l) => l.family))].map((name) => {
           const subset = matches.filter((l) => l.family === name);
           if (!subset.length) return null;
@@ -205,40 +211,43 @@ export function Inspector({
   selection: Selection;
   toggle: (i: number) => void;
 }) {
+  const catalogOnly = letter.evidence === "catalog" && !letter.paths.length;
   return (
     <aside inert={!open} className="inspector" aria-label="속성">
       <div className="inspector-title">
         <SlidersHorizontal aria-hidden="true" />
         속성
       </div>
-      <section>
-        <h3>획 목록</h3>
-        {letter.paths.map((d, i) => (
-          <div className="strokeRow" key={d}>
-            <button
-              aria-pressed={
-                !!selection &&
-                i >= selection.stroke &&
-                i <= (selection.lastStroke ?? selection.stroke)
-              }
-              onClick={() => select(wholeStroke(i))}
-            >
-              <Preview letter={letter} selection={wholeStroke(i)} />
-              {i + 1}획
-            </button>
-            <button
-              className="icon"
-              aria-label={
-                i + 1 + "획 " + (hidden.includes(i) ? "표시" : "숨기기")
-              }
-              onClick={() => toggle(i)}
-            >
-              {hidden.includes(i) ? <EyeOff /> : <Eye />}
-            </button>
-          </div>
-        ))}
-        {!letter.paths.length && <p>등록된 획이 없습니다.</p>}
-      </section>
+      {!catalogOnly && (
+        <section>
+          <h3>획 목록</h3>
+          {letter.paths.map((d, i) => (
+            <div className="strokeRow" key={d}>
+              <button
+                aria-pressed={
+                  !!selection &&
+                  i >= selection.stroke &&
+                  i <= (selection.lastStroke ?? selection.stroke)
+                }
+                onClick={() => select(wholeStroke(i))}
+              >
+                <Preview letter={letter} selection={wholeStroke(i)} />
+                {i + 1}획
+              </button>
+              <button
+                className="icon"
+                aria-label={
+                  i + 1 + "획 " + (hidden.includes(i) ? "표시" : "숨기기")
+                }
+                onClick={() => toggle(i)}
+              >
+                {hidden.includes(i) ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+          ))}
+          {!letter.paths.length && <p>등록된 획이 없습니다.</p>}
+        </section>
+      )}
       <section>
         <h3>선 스타일</h3>
         <label className="option">
@@ -254,29 +263,36 @@ export function Inspector({
             />
           </span>
         </label>
-        <div className="option">
-          굵기
-          <div className="choices" role="group" aria-label="선 굵기">
-            {widths.map((weight, i) => (
-              <button
-                key={weight}
-                title={["가늘게", "보통", "굵게"][i]}
-                aria-label={["가늘게", "보통", "굵게"][i]}
-                aria-pressed={s.weight === weight}
-                onClick={() => update({ weight })}
-              >
-                <i style={{ height: 2 + 2 * i }} />
-              </button>
-            ))}
+        {(!catalogOnly || !!letter.staticPaths?.length) && (
+          <div className="option">
+            굵기
+            <div className="choices" role="group" aria-label="선 굵기">
+              {widths.map((weight, i) => (
+                <button
+                  key={weight}
+                  title={["가늘게", "보통", "굵게"][i]}
+                  aria-label={["가늘게", "보통", "굵게"][i]}
+                  aria-pressed={s.weight === weight}
+                  onClick={() => update({ weight })}
+                >
+                  <i style={{ height: 2 + 2 * i }} />
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </section>
       <section>
         <h3>보기</h3>
-        <label className="option">
-          펜 위치
-          <Switch checked={s.pen} onCheckedChange={(pen) => update({ pen })} />
-        </label>
+        {!catalogOnly && (
+          <label className="option">
+            펜 위치
+            <Switch
+              checked={s.pen}
+              onCheckedChange={(pen) => update({ pen })}
+            />
+          </label>
+        )}
         <label className="option">
           기준선
           <Switch

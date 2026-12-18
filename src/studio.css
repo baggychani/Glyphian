@@ -5,6 +5,7 @@
   font-display: swap;
 }
 :root {
+  --ui-font: "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif;
   --ink: #21232e;
   --quiet: #686c7c;
   --faint: #e5e6ec;
@@ -21,16 +22,13 @@
 }
 body {
   margin: 0;
-  font:
-    450 14px/1.5 "Pretendard Variable",
-    var(--glyph-font),
-    sans-serif;
+  font: 450 14px/1.5 var(--ui-font);
   color: var(--ink);
   letter-spacing: -0.012em;
   overflow: hidden;
 }
 :is(.identity, .tiles) span[lang] {
-  font-family: "Noto Sans Sinhala Variable";
+  font-family: var(--glyph-font, "Noto Sans Sinhala Variable");
   letter-spacing: 0;
   font-weight: 460;
 }
@@ -249,6 +247,12 @@ aside {
 .families section {
   margin-top: 18px;
 }
+.families[data-script="Devanagari"] section + section {
+  margin-top: 4px;
+}
+.families[data-script="Devanagari"] .tiles:not(.vowels) button {
+  height: clamp(58px, calc((100dvh - 310px) / 10), 66px);
+}
 .inspector h3 {
   font-size: 14px;
   line-height: 18px;
@@ -398,6 +402,21 @@ main {
     Consolas,
     monospace;
   color: #808397;
+}
+.identity[data-composite="true"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content);
+  justify-content: start;
+  gap: 0 8px;
+}
+.identity[data-composite="true"] span[lang] {
+  grid-row: 1 / 3;
+}
+.identity[data-composite="true"] code {
+  grid-column: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .browse .icon {
   width: 26px;

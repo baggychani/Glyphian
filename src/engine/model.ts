@@ -1,4 +1,12 @@
 import type { Recording } from "./ink";
+export type LetterVariant = {
+  id: string;
+  label: string;
+  paths: string[];
+  phaseEnds: number[][];
+  joinAfter: number[];
+  previewBox?: string;
+};
 export type Letter = {
   char: string;
   name: string;
@@ -6,9 +14,12 @@ export type Letter = {
   family: string;
   group: number;
   previewBox: string;
+  // Static SVG geometry has no implied pen order or teaching phases.
+  staticPaths?: string[];
   paths: string[];
   phaseEnds: number[][];
   joinAfter: number[];
+  variants?: LetterVariant[];
   evidence: string;
   page?: number;
   fsiPage?: number;

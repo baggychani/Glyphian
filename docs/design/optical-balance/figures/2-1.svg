@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 1 · 같은 간격으로 나열</title>
+<desc>네 칸의 높이와 간격이 같다. 두 세로획 사이와 마지막 두 모양 사이를 비교한다.</desc>
+<path d="M35 99H94V68H109V142H94V111H35ZM147 68H162V99H221V111H162V142H147ZM259 68H333V80H303V142H289V80H259ZM371 130H401V68H415V130H445V142H371Z"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<rect x="35" y="68" width="74" height="74"/>
+<rect x="147" y="68" width="74" height="74"/>
+<rect x="259" y="68" width="74" height="74"/>
+<rect x="371" y="68" width="74" height="74"/><path d="M16 68H464M16 142H464"/>
+</g>
+</svg>

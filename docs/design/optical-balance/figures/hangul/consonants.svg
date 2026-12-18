@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 900 196" fill="#202227" font-family="Pretendard, Malgun Gothic, sans-serif" font-size="20" text-anchor="middle">
+<title>기본 닿자꼴의 기원</title>
+<g transform="translate(0 5)"><g fill="none" stroke="#676c76" stroke-width="2.1" stroke-linejoin="round">
+<path d="M31 7Q18 25 32 29Q56 31 49 44Q30 66 45 67L54 65L58 73L62 61Q87 61 101 66Q116 75 119 99L128 138M51 78Q41 82 52 92Q59 98 57 114Q56 125 73 123Q96 120 102 139"/>
+<path d="M42 32Q51 28 66 35C81 43 102 38 116 56Q126 70 125 78Q115 64 102 57Q92 54 72 55Q64 54 62 61M131 52Q129 97 137 138M140 66l13 -10q10 -6 4 9l-4 25 -14 -2zM139 93l14 2 2 15 -14 -2zM142 114l14 2 2 16 -14 -3z"/>
+<path d="M51 78L61 87Q68 94 83 87T79 68Q101 65 111 99"/>
+</g><path d="M74 72H105V102" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">혓뿌리 ㄱ</text></g>
+<g transform="translate(180 5)"><g fill="none" stroke="#676c76" stroke-width="2.1" stroke-linejoin="round">
+<path d="M31 7Q18 25 32 29Q56 31 49 44Q30 66 45 67L54 65L58 73L62 61Q87 61 101 66Q116 75 119 99L128 138M51 78Q41 82 52 92Q59 98 57 114Q56 125 73 123Q96 120 102 139"/>
+<path d="M42 32Q51 28 66 35C81 43 102 38 116 56Q126 70 125 78Q115 64 102 57Q92 54 72 55Q64 54 62 61M131 52Q129 97 137 138M140 66l13 -10q10 -6 4 9l-4 25 -14 -2zM139 93l14 2 2 15 -14 -2zM142 114l14 2 2 16 -14 -3z"/>
+<path d="M51 78L61 84L67 76Q69 57 76 64Q80 81 95 83Q109 84 112 102"/>
+</g><path d="M74 64V91H105" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">혀끝 ㄴ</text></g>
+<g transform="translate(360 5)"><g fill="none" stroke="#676c76" stroke-width="2.1" stroke-linejoin="round">
+<path d="M31 7Q18 25 32 29Q56 31 49 44Q30 66 45 67L54 65L58 73L62 61Q87 61 101 66Q116 75 119 99L128 138M51 78Q41 82 52 92Q59 98 57 114Q56 125 73 123Q96 120 102 139"/>
+<path d="M42 32Q51 28 66 35C81 43 102 38 116 56Q126 70 125 78Q115 64 102 57Q92 54 72 55Q64 54 62 61M131 52Q129 97 137 138M140 66l13 -10q10 -6 4 9l-4 25 -14 -2zM139 93l14 2 2 15 -14 -2zM142 114l14 2 2 16 -14 -3z"/>
+<path d="M51 78L61 88L67 80Q72 73 80 80Q91 87 100 88L111 102"/>
+</g><path d="M49 94L68 69L89 94" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">이 ㅅ</text></g>
+<g transform="translate(540 5)"><g fill="none" stroke="#676c76" stroke-width="2.1">
+<path d="M18 76C43 73 46 17 88 31C127 17 128 71 156 76C125 85 132 124 88 119C49 124 56 84 18 76Z"/>
+<path d="M18 76Q51 82 72 56H102Q119 79 156 76Q119 74 103 96H70Q51 73 18 76"/>
+</g><path d="M69 59H105V94H69Z" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">입술 ㅁ</text></g>
+<g transform="translate(720 5)"><g fill="none" stroke="#676c76" stroke-width="2.1">
+<path d="M18 76C43 73 46 1 88 16C127 1 128 71 156 76C125 85 132 147 88 132C49 147 56 84 18 76Z"/>
+<path d="M18 76Q41 71 69 36Q87 42 106 36Q134 70 156 76Q126 85 101 111Q87 106 73 111Q47 84 18 76M57 50Q88 44 118 50M58 96Q88 103 116 96"/>
+</g><path d="M87 53a17 22 0 1 0 .1 0Z" fill="none" stroke="#202227" stroke-width="8"/><text x="88" y="168">목구멍 ㅇ</text></g>
+</svg>

@@ -1,4 +1,4 @@
-import { useMemo, useEffect, useState, useCallback } from "react";
+import { useMemo, useEffect, useState, useCallback, useRef } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,7 +13,7 @@ import {
 import type { Script, Letter, StyleSpec, GlyphDocument } from "./engine/model";
 import { outline, type Face } from "./engine/fonts";
 import { prepare, asTake } from "./engine/document";
-import { loadFile, download } from "./engine/files";
+import { loadFile, download, downloadSvg } from "./engine/files";
 import { addPack, primary, savePack } from "./data/scripts";
 import { Picker } from "./Picker";
 import { Editor } from "./Editor";
@@ -25,6 +25,7 @@ import { WritingBoard } from "./WritingBoard";
 import { takesFor } from "./engine/takes";
 import { type Take } from "./engine/ink";
 import { Transport } from "./Transport";
+import { Stage } from "./Stage";
 import { adjacent } from "./engine/motion";
 import {
   defaults,
@@ -138,11 +139,33 @@ function Studio({
     ...saved.picked,
     ...(imported ? { [imported.char]: imported.id } : {}),
   });
+  const [variantMap, setVariantMap] = useState<Record<string, string>>(
+    saved.variants ?? {},
+  );
   const [error, report] = useState("");
   const items = takes.filter(
     (t) => t.char === letter.char && (t.script ?? primary.id) === script.id,
   );
   const active = items.find((t) => t.id === picked[letter.char]);
+  const variants = letter.variants;
+  const variantId =
+    variants?.find((v) => v.id === variantMap[letter.char])?.id ??
+    variants?.[0]?.id ??
+    "";
+  const activeVariant = variants?.find((v) => v.id === variantId);
+  const baseLetter = useMemo<Letter>(
+    () =>
+      activeVariant
+        ? {
+            ...letter,
+            paths: activeVariant.paths,
+            phaseEnds: activeVariant.phaseEnds,
+            joinAfter: activeVariant.joinAfter,
+            previewBox: activeVariant.previewBox ?? letter.previewBox,
+          }
+        : letter,
+    [letter, activeVariant],
+  );
   const face = faces.find((f) => f.id === script.fontId) ?? faces[0];
   const spec: StyleSpec = {
     ink: style.ink,
@@ -159,20 +182,19 @@ function Studio({
   );
   const source = active ?? (letter.doc ? asTake(letter.doc) : undefined);
   const doc = useMemo(
-    () => prepare(script, letter, font, spec, source),
-    [script, letter, font, active],
+    () => prepare(script, baseLetter, font, spec, source),
+    [script, baseLetter, font, active],
   );
   const shown = useMemo(
     () => ({
-      ...letter,
+      ...baseLetter,
       doc,
       paths: doc.paths,
       phaseEnds: doc.phaseEnds,
       joinAfter: doc.joinAfter,
-      previewBox:
-        active && !doc.route ? "0 0 500 400" : letter.previewBox,
+      previewBox: active && !doc.route ? "0 0 500 400" : baseLetter.previewBox,
     }),
-    [doc, letter, active],
+    [doc, baseLetter, active],
   );
   useEffect(() => {
     let current = true;
@@ -190,6 +212,11 @@ function Studio({
     select(null);
     hide([]);
     setZoom(100);
+  }
+  function selectVariant(id: string) {
+    setVariantMap((prev) => ({ ...prev, [letter.char]: id }));
+    select(null);
+    hide([]);
   }
   async function storeTake(t: Take) {
     try {
@@ -250,6 +277,7 @@ function Studio({
       report("불러올 수 없는 파일입니다. Glyphian JSON을 확인해 주세요.");
     }
   }
+  const playback = useRef<(() => void) | null>(null);
   const showLeft =
     !writing && !focus && (small ? drawer === "left" : !collapsed);
   const showRight =
@@ -309,16 +337,55 @@ function Studio({
         key,
         JSON.stringify({
           char: letter.char,
-
           style,
           speedVersion: 2,
           picked,
+          variants: variantMap,
           collapsed,
           inspect,
         }),
       );
     } catch {}
-  }, [letter, style, collapsed, inspect, picked]);
+  }, [letter, style, collapsed, inspect, picked, variantMap]);
+  useEffect(() => {
+    if (writing) return;
+    function shortcut(e: KeyboardEvent) {
+      const target = e.target;
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.isComposing ||
+        !(target instanceof HTMLElement) ||
+        target.isContentEditable ||
+        target.closest(
+          "textarea,select,[role=textbox],input:not([type=range],[type=color],[type=checkbox],[type=button])",
+        ) ||
+        document.querySelector('[role="dialog"],[role="alertdialog"]')
+      )
+        return;
+      // Capture both edges before switches and buttons synthesize a click.
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === "keydown" && !e.repeat) playback.current?.();
+      } else if (
+        e.type === "keydown" &&
+        !e.repeat &&
+        (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
+        !target.closest("input,[role=switch],[role=slider]")
+      ) {
+        e.preventDefault();
+        next(e.key === "ArrowLeft" ? -1 : 1);
+      }
+    }
+    window.addEventListener("keydown", shortcut, true);
+    window.addEventListener("keyup", shortcut, true);
+    return () => {
+      window.removeEventListener("keydown", shortcut, true);
+      window.removeEventListener("keyup", shortcut, true);
+    };
+  });
   useEffect(() => {
     const resize = () => {
       shrink(compact.matches);
@@ -345,6 +412,19 @@ function Studio({
         } as React.CSSProperties
       }
       className={"workspace" + (focus ? " focus-only" : "")}
+      onClick={(event) => {
+        // Release pointer focus without disturbing Tab/Enter navigation.
+        const control = document.activeElement;
+        if (
+          event.detail &&
+          control instanceof HTMLElement &&
+          control.matches(
+            ".library button, .inspector button, .inspector [role=switch], .variant-switch button",
+          ) &&
+          control.contains(event.target as Node)
+        )
+          control.blur();
+      }}
     >
       {small && (
         <button
@@ -404,23 +484,28 @@ function Studio({
         )}
         {!editing && (
           <div className="tools">
-            <div className="identity">
+            <div
+              className="identity"
+              data-composite={letter.code.includes(" ")}
+            >
               <span lang={script.lang}>{letter.char}</span>
               {letter.name && <strong>{letter.name}</strong>}
-              <code>{letter.code}</code>
-              {!active && !writing && doc.verification === "inferred-order" && (
-                <span
-                  className="inferred"
-                  title="자형을 바탕으로 추정한 순서입니다."
-                >
-                  획순 추정
-                </span>
-              )}
+              <code title={letter.code}>{letter.code}</code>
+              {doc.paths.length > 0 &&
+                !active &&
+                !writing &&
+                doc.verification === "inferred-order" && (
+                  <span
+                    className="inferred"
+                    title="자형을 바탕으로 추정한 순서입니다."
+                  >
+                    획순 추정
+                  </span>
+                )}
             </div>
             {writing ? (
               <div className="writing-badge">
-                <PenLine />
-                내 필기
+                <PenLine />내 필기
               </div>
             ) : (
               <>
@@ -453,7 +538,7 @@ function Studio({
                 {!focus && (
                   <VersionSwitch
                     key={letter.char}
-                    base={letter}
+                    base={baseLetter}
                     items={items}
                     active={active}
                     choose={switchTake}
@@ -517,11 +602,23 @@ function Studio({
                   </button>
                   {!focus && (
                     <Files
+                      animated={!!doc.paths.length}
+                      svg={
+                        doc.paths.length || letter.staticPaths?.length
+                          ? () =>
+                              downloadSvg(
+                                { ...doc, style: spec },
+                                doc.paths.length
+                                  ? doc.paths
+                                  : letter.staticPaths!,
+                              )
+                          : undefined
+                      }
                       download={(html) =>
                         !doc.paths.length
                           ? report("먼저 필기를 저장하세요.")
-                          : download({ ...doc, style: spec }, !!html).catch(() =>
-                              report("파일을 만들 수 없습니다."),
+                          : download({ ...doc, style: spec }, !!html).catch(
+                              () => report("파일을 만들 수 없습니다."),
                             )
                       }
                       upload={upload}
@@ -547,8 +644,8 @@ function Studio({
           />
         ) : board ? (
           <WritingBoard
-            prepare={(t) => prepare(script, letter, font, spec, t)}
-            letter={letter}
+            prepare={(t) => prepare(script, baseLetter, font, spec, t)}
+            letter={baseLetter}
             style={style}
             save={async (take) => {
               await storeTake(take);
@@ -557,6 +654,16 @@ function Studio({
               setWriting(false);
               report("");
             }}
+          />
+        ) : !doc.paths.length && letter.evidence === "catalog" ? (
+          <Stage
+            letter={shown}
+            style={style}
+            zoom={zoom}
+            hidden={hidden}
+            lengths={doc.lengths}
+            selection={null}
+            progress={1}
           />
         ) : !doc.paths.length ? (
           <div className="stage">
@@ -571,11 +678,19 @@ function Studio({
         ) : (
           <Transport
             key={
-              (active?.id ?? letter.char) + ":" + font.id + ":" + font.weight
+              (active?.id ?? letter.char + ":" + variantId) +
+              ":" +
+              font.id +
+              ":" +
+              font.weight
             }
             letter={shown}
-
-            {...{ style, zoom, selection, select, hidden, next, update }}
+            variants={
+              !active && variants && variants.length > 1 ? variants : undefined
+            }
+            variantId={variantId}
+            onVariant={selectVariant}
+            {...{ style, zoom, selection, select, hidden, playback, update }}
             reveal={reveal}
           />
         )}

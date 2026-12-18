@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="108" height="108" role="img">
+<title>두 · 두꼴마름모</title>
+<desc>명조체의 두 위에 두꼴마름모 외곽선을 겹친 예</desc>
+<g class="letter" fill="#202227">
+<path transform="translate(31 15) scale(0.9667 1.025)" d="M0 3Q8 6 14 5L45 2L50 0Q60 2 59 5Q58 7 51 6L12 9L12 32Q27 33 60 26L59 29Q43 35 9 40L3 35Q5 31 4 12Q4 8 0 6Z"/>
+<path transform="translate(13 60) scale(1 1)" d="M0 3Q9 6 19 5L70 3L81 0Q93 3 94 7Q94 9 89 9C65 7 27 9 11 12Q6 12 0 5Z"/>
+<path transform="translate(60 67)" d="M-9 0H6L4 26Q2 40 -2 42Q-5 39 -5 33L-6 7Z"/>
+</g>
+<polygon class="outline" points="31,15 89,15 107,66 59,110 13,66" stroke="#1855c7" stroke-width="3.2" stroke-linejoin="round" fill="#316be0" fill-opacity=".075"/>
+</svg>

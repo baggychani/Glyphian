@@ -648,63 +648,147 @@
 }
 .script-trigger {
   width: 100%;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 9px;
   padding: 8px 11px;
   margin: 0 0 10px;
   border: 1px solid var(--faint);
   border-radius: 10px;
   background: white;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 560;
   transition:
     background 0.16s,
     color 0.16s;
 }
 .script-trigger svg {
   color: #77798b;
+  margin-left: auto;
 }
-.script-trigger:hover,
-.script-grid button:hover {
+.script-flag {
+  flex: none;
+  width: 24px;
+  height: 18px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(19 22 52 / 8%);
+}
+.script-trigger .script-flag { width: 20px; height: 15px; }
+.script-trigger:hover {
   background: #f3f1ff;
   color: var(--active);
 }
 .script-dialog {
-  max-width: min(420px, 92vw);
+  max-width: min(720px, calc(100vw - 28px));
+  padding: 22px;
+  gap: 18px;
+  border-radius: 20px;
+  font-family: var(--ui-font);
+  box-shadow: 0 22px 72px -20px rgb(27 28 53 / 25%), 0 0 0 1px rgb(35 38 78 / 8%);
+}
+.script-dialog [data-slot="dialog-title"] {
+  font: 660 17px/24px var(--ui-font);
+  letter-spacing: -0.025em;
+}
+.script-dialog [data-slot="dialog-close"] {
+  top: 18px;
+  right: 17px;
+  color: #63677c;
 }
 .script-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  max-height: 62vh;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-height: 68dvh;
   overflow: auto;
 }
+@media (max-width: 640px) {
+  .script-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .script-grid button {
-  position: relative;
+  min-width: 0;
   flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-  border-radius: 14px;
-  padding: 20px 8px;
-  border: 1px solid var(--faint);
-  font-size: 14px;
-  font-weight: 550;
-  transition:
-    color 0.18s,
-    background 0.18s;
+  padding: 15px 16px 19px;
+  border-radius: 15px;
+  border: 1px solid #dfe1eb;
+  color: #242638;
+  background: linear-gradient(165deg, #fff 35%, #f8f9fc);
+  transition: background-color .16s, color .16s, border-color .16s;
+}
+.script-grid button:focus-visible {
+  outline-offset: -4px;
+}
+.script-grid button:hover {
+  border-color: #afa4f7;
+  color: var(--active);
 }
 .script-grid button[aria-pressed="true"] {
-  color: var(--active);
-  background: #f4f2ff;
-  border-color: #b4a9f4;
+  border-color: #8875f0;
+  background: linear-gradient(160deg, #f9f8ff, #efedff);
+  box-shadow: inset 0 0 0 .5px #8875f0;
+  color: #5140c6;
 }
-.script-grid span {
-  font-size: 32px;
-  line-height: 48px;
+.script-country {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 21px;
+  color: #5e6277;
+  font: 530 13px/20px var(--ui-font);
+  letter-spacing: -.012em;
 }
-.script-grid svg {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+.script-check {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--active);
+  color: white;
+}
+.script-specimen {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: clamp(66px, 17vw, 84px);
+  margin: 14px 0 15px;
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+  transition: transform .2s ease;
+}
+.script-specimen.fallback {
+  background: none;
+  font-size: 54px;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .script-grid button:hover .script-specimen { transform: scale(1.045); }
+}
+.script-grid strong {
+  font: 640 17px/24px var(--ui-font);
+  letter-spacing: -.025em;
+}
+.script-native {
+  font-size: 15px;
+  font-weight: 470;
+  line-height: 24px;
+  height: 24px;
+  margin-top: 5px;
+  color: #74788f;
+  letter-spacing: 0;
+}
+.script-native[lang="si"] {font-size: 13px;}
+@media (max-width:460px) {
+  .script-dialog {padding: 16px; gap:14px;}
+  .script-dialog [data-slot="dialog-close"] {top: 12px; right: 12px;}
+  .script-grid {gap: 8px;}
+  .script-grid button {padding: 12px 9px 15px;}
+  .script-country {font-size: 12px;gap:5px;}
+  .script-grid strong {font-size: 15px;}
+  .script-flag {width: 20px; height: 15px;}
 }
 .choices {
   background: #f1f2f7;

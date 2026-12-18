@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" role="img" fill="#202227">
+<title>그림 3 · 세로획을 기준으로 비교하기</title>
+<desc>왼쪽 가로획은 가운데 세로획과 같은 굵기다. 오른쪽 가로획은 조금 가늘다.</desc>
+<rect x="34" y="91" width="132" height="28"/><rect x="226" y="34" width="28" height="142"/><rect x="314" y="93.5" width="132" height="23"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<path d="M16 91H464M16 119H464"/><path d="M226 18V192M254 18V192"/>
+</g>
+</svg>

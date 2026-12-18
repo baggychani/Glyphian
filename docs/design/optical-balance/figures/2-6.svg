@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 178" role="img" fill="#202227">
+<title>그림 6 · 일정한 간격</title>
+<desc>모든 이웃 사이의 거리가 같아서 여덟 모양이 한 줄로 이어져 보인다.</desc>
+<g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="55" cy="89" r="16.5"/>
+</g><rect x="102" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="165" cy="89" r="16.5"/>
+</g><rect x="212" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="275" cy="89" r="16.5"/>
+</g><rect x="322" y="54" width="16" height="70"/><g fill="none" stroke="#202227" stroke-width="13">
+<circle cx="385" cy="89" r="16.5"/>
+</g><rect x="432" y="54" width="16" height="70"/>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g stroke-dasharray="none">
+<path d="M78 140h24m0 -5v10m-24 -10v10"/><path d="M118 140h24m0 -5v10m-24 -10v10"/><path d="M188 140h24m0 -5v10m-24 -10v10"/><path d="M228 140h24m0 -5v10m-24 -10v10"/><path d="M298 140h24m0 -5v10m-24 -10v10"/><path d="M338 140h24m0 -5v10m-24 -10v10"/><path d="M408 140h24m0 -5v10m-24 -10v10"/>
+</g>
+</g>
+</svg>

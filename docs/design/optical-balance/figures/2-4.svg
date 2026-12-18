@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 178" role="img" fill="#202227">
+<title>그림 4 · 가장 가까운 끝끼리 측정</title>
+<desc>도형 끝 사이 거리는 같다. 빗면이나 곡선 옆에는 네모 사이보다 검은 공간이 많이 남는다.</desc>
+<g transform="translate(0 0)">
+<rect x="18" y="52" width="449" height="76"/><g fill="#fff" stroke="#202227" stroke-width="1.5">
+<rect x="18" y="52" width="71" height="76"/><rect x="118" y="52" width="71" height="76"/><path d="M256 46L294 134h-76Z"/><path d="M323 46h76l-38 88Z"/><circle cx="467" cy="90" r="39"/>
+</g><g fill="none" stroke="#202227" stroke-width="1.35">
+<path d="M89 145h29m0 -5v10m-29 -10v10"/>
+<path d="M189 145h29m0 -5v10m-29 -10v10"/>
+<path d="M294 145h29m0 -5v10m-29 -10v10"/>
+<path d="M399 145h29m0 -5v10m-29 -10v10"/>
+</g>
+</g>
+<g class="guides" display="none" fill="none" stroke="#1971ce" stroke-width="1.8" stroke-dasharray="6 4">
+<g transform="translate(0 0)">
+<path d="M89 40V142m29 0V40"/>
+<path d="M189 40V142m29 0V40"/>
+<path d="M294 40V142m29 0V40"/>
+<path d="M399 40V142m29 0V40"/>
+</g>
+</g>
+</svg>

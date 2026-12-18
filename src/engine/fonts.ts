@@ -3,6 +3,8 @@ let create: typeof import("fontkit").create;
 import type { Outline } from "./model";
 import sinhala from "@fontsource-variable/noto-sans-sinhala/files/noto-sans-sinhala-sinhala-wght-normal.woff2?url";
 import roman from "../fonts/noto-roman.woff2?url";
+import devanagari from "@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2?url";
+import hangul from "pretendard/dist/web/static/woff2-subset/Pretendard-Regular.subset.woff2?url";
 export type Face = {
   id: string;
   name: string;
@@ -38,6 +40,8 @@ export async function fonts() {
     [
       ["noto-si", sinhala],
       ["noto-roman", roman],
+      ["noto-deva", devanagari],
+      ["pretendard-kr", hangul],
     ].map(async ([id, url]) =>
       face(new Uint8Array(await (await fetch(url)).arrayBuffer()), id),
     ),
